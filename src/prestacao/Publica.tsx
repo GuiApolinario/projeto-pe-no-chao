@@ -65,7 +65,7 @@ export default function Publica() {
     <>
       <section className="bg-gradient-to-b from-sol-50 via-white to-white">
         <div className="mx-auto max-w-6xl px-4 pb-6 pt-12">
-          <p className="mb-1 text-sm font-bold uppercase tracking-widest text-sol-600"><T k="pc.etiqueta" /></p>
+          <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-pe-rosa"><T k="pc.etiqueta" /></p>
           <h1 className="font-titulo text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl"><T k="pc.titulo" /></h1>
           <p className="mt-3"><BotaoEditar rotulo="Lançar entradas e gastos" acao="contas" teste="abrir-contas-pagina" /></p>
           {ver(t('pc.intro')) && <p className="mt-3 max-w-2xl text-lg text-slate-600"><T k="pc.intro" /></p>}

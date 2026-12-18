@@ -1,6 +1,6 @@
 // Modo edição: a equipe navega pelo próprio site e muda textos, imagens, PIX e contatos no lugar onde aparecem.
 // Nada vai ao ar até clicar em “Salvar”; aí vira um commit só no GitHub, que publica o site sozinho.
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Eye, LogOut, Save } from 'lucide-react';
 import { Aviso, Modal } from '../components/ui';
@@ -10,11 +10,18 @@ import { ClienteGitHub, ErroGitHub, REPO_PADRAO, type ArquivoParaGravar } from '
 import { ErroArquivo, prepararImagemSite } from '../prestacao/imagem';
 import { paraBanco, paraFormulario, validarSite, type FormSite } from '../prestacao/siteConfig';
 import { EdicaoCtx, type Edicao } from './contextoEdicao';
-import { sobrescritas, textosParaFormulario } from './conteudo';
+import { sobrescritas, textosParaFormulario, type ChaveImagem } from './conteudo';
+import { caminhoNoRepositorio, lerDestaques, lerPublicacoes, midiasParaApagar, midiasUsadas, serializarDestaques, serializarPublicacoes, type Destaque, type Publicacao } from './historias';
 import { esquecerToken, ligarModoEdicao, lerToken, modoEdicaoLigado } from './token';
 
+// os editores de stories e publicações só são baixados quando alguém entra no modo edição
+const EditorDestaque = lazy(() => import('./EditorHistorias').then((m) => ({ default: m.EditorDestaque })));
+const EditorPublicacao = lazy(() => import('./EditorHistorias').then((m) => ({ default: m.EditorPublicacao })));
+
 const ARQUIVO_SITE = 'public/site.json';
-type ChaveImagem = 'logo' | 'hero' | 'qr_pix';
+/** foto/vídeo novo: bytes até ser gravado; a prévia local continua valendo até o site novo ser publicado */
+interface MidiaLocal { bytes?: Uint8Array; previa: string }
+const mesma = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** url: caminho publicado (ou null = voltar ao original); previa: foto local ainda não publicada; pendente: arquivo a gravar */
 interface EstadoImagem { url: string | null; previa?: string; pendente?: { bytes: Uint8Array; path: string } }
 
@@ -36,6 +43,10 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
   const [salvo, setSalvo] = useState('{}');
   const [salvando, setSalvando] = useState(false);
   const [modal, setModal] = useState<'dados' | 'contas' | null>(null);
+  const [destaques, setDestaques] = useState<Destaque[] | null>(null);
+  const [publicacoes, setPublicacoes] = useState<Publicacao[] | null>(null);
+  const [midias, setMidias] = useState<Record<string, MidiaLocal>>({});
+  const [editor, setEditor] = useState<{ tipo: 'destaque' | 'publicacao'; id: string | null } | null>(null);
   const [erros, setErros] = useState<string[]>([]);
   const [recado, setRecado] = useState<{ tom: 'ok' | 'erro'; texto: string } | null>(null);
   const local = useLocation();
@@ -65,8 +76,16 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
     return () => { vivo = false; };
   }, [token, ligado]);
 
+  // stories e publicações: o que está publicado (último site.json lido) e o que está sendo editado
+  const baseDestaques = useMemo(() => lerDestaques(bruto?.destaques), [bruto]);
+  const basePublicacoes = useMemo(() => lerPublicacoes(bruto?.publicacoes), [bruto]);
+  const listaDestaques = destaques ?? baseDestaques;
+  const listaPublicacoes = publicacoes ?? basePublicacoes;
+  const destaquesMudaram = destaques !== null && !mesma(destaques, baseDestaques);
+  const publicacoesMudaram = publicacoes !== null && !mesma(publicacoes, basePublicacoes);
+
   const instantaneo = useMemo(() => JSON.stringify({ textos, site: siteTocado ? site : null, imagens: Object.entries(imagens).map(([k, v]) => [k, v?.url ?? null]), prestacaoAtiva }), [textos, site, siteTocado, imagens, prestacaoAtiva]);
-  const sujo = instantaneo !== salvo && (Object.keys(textos).length > 0 || siteTocado || Object.keys(imagens).length > 0 || prestacaoAtiva !== null);
+  const sujo = (instantaneo !== salvo && (Object.keys(textos).length > 0 || siteTocado || Object.keys(imagens).length > 0 || prestacaoAtiva !== null)) || destaquesMudaram || publicacoesMudaram;
 
   // links não navegam enquanto se edita (clicar no texto do menu edita o texto); a barra tem os atalhos
   useEffect(() => {
@@ -95,11 +114,18 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
   const escolherImagem = useCallback(async (chave: ChaveImagem, arquivo: File | undefined) => {
     if (!arquivo) return;
     try {
-      const r = await prepararImagemSite(arquivo, chave === 'hero' ? 1400 : chave === 'qr_pix' ? 900 : 800, chave !== 'hero');
+      // logotipo e QR Code em PNG (nitidez); fotos (perfil, imagem grande) em JPG
+      const r = await prepararImagemSite(arquivo, chave === 'hero' ? 1400 : chave === 'qr_pix' ? 900 : chave === 'avatar' ? 640 : 800, chave === 'logo' || chave === 'qr_pix');
       const path = `public/imagens/site/${chave}-${Date.now().toString(36)}.${r.ext}`;
       const previa = URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: r.tipo }));
       setImagens((m) => { if (m[chave]?.previa) URL.revokeObjectURL(m[chave]!.previa!); return { ...m, [chave]: { url: '/' + path.replace(/^public\//, ''), previa, pendente: { bytes: r.bytes, path } } }; });
     } catch (e) { setRecado({ tom: 'erro', texto: e instanceof ErroArquivo ? e.message : 'Não foi possível usar esta imagem.' }); }
+  }, []);
+
+  const previa = useCallback((src: string) => midias[src]?.previa ?? src, [midias]);
+  const registrarMidia = useCallback((src: string, bytes: Uint8Array, tipo: string) => {
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: tipo }));
+    setMidias((m) => ({ ...m, [src]: { bytes, previa: url } }));
   }, []);
 
   const aplicar = useCallback(<T extends object>(c: T): T => {
@@ -111,8 +137,10 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
     for (const [k, v] of Object.entries(imagens)) { if (!v || !v.url) delete im[k]; else im[k] = v.previa ?? v.url; }
     r.imagens = im;
     if (prestacaoAtiva !== null) r.prestacao_ativa = prestacaoAtiva;
+    if (destaques) r.destaques = destaques.map((d) => ({ ...d, capa: d.capa ? previa(d.capa) : d.capa, itens: d.itens.map((i) => (i.src ? { ...i, src: previa(i.src) } : i)) }));
+    if (publicacoes) r.publicacoes = publicacoes.map((p) => ({ ...p, fotos: p.fotos.map(previa) }));
     return r as T;
-  }, [site, siteTocado, textos, imagens, prestacaoAtiva]);
+  }, [site, siteTocado, textos, imagens, prestacaoAtiva, destaques, publicacoes, previa]);
 
   async function salvar() {
     if (!cliente || !site) return;
@@ -124,6 +152,11 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
     setSalvando(true);
     try {
       const atual = JSON.parse((await cliente.lerTexto(ramo, ARQUIVO_SITE)) ?? '{}') as Record<string, unknown>;
+      // stories e publicações são listas: se alguém mudou enquanto você editava, não dá para juntar sem perder algo
+      const atuaisD = lerDestaques(atual.destaques), atuaisP = lerPublicacoes(atual.publicacoes);
+      if ((destaquesMudaram && !mesma(atuaisD, baseDestaques)) || (publicacoesMudaram && !mesma(atuaisP, basePublicacoes))) {
+        throw new ErroGitHub('Os stories ou as publicações foram mudados por outra pessoa enquanto você editava. Recarregue a página e refaça a alteração.');
+      }
       const completo = textosParaFormulario(atual.textos as Record<string, string>);
       Object.assign(completo, textos);
       const imgsFinais: Record<string, string> = { ...((atual.imagens as Record<string, string>) ?? {}) };
@@ -134,9 +167,17 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
       }
       const novo: Record<string, unknown> = { ...atual, ...(siteTocado ? paraBanco(site) : {}), textos: sobrescritas(completo), imagens: imgsFinais };
       if (prestacaoAtiva !== null) novo.prestacao_ativa = prestacaoAtiva;
+      const finaisD = destaquesMudaram ? destaques! : atuaisD, finaisP = publicacoesMudaram ? publicacoes! : atuaisP;
+      if (destaquesMudaram) novo.destaques = serializarDestaques(finaisD);
+      if (publicacoesMudaram) novo.publicacoes = serializarPublicacoes(finaisP);
+      // fotos e vídeos novos que continuam em uso vão junto; os que saíram do site são apagados do repositório
+      const usadas = midiasUsadas(finaisD, finaisP);
+      for (const [src, m] of Object.entries(midias)) if (m.bytes && usadas.has(src)) arquivos.push({ path: caminhoNoRepositorio(src), bytes: m.bytes });
+      for (const path of midiasParaApagar(midiasUsadas(atuaisD, atuaisP), usadas)) arquivos.push({ path, excluir: true });
       arquivos.push({ path: ARQUIVO_SITE, texto: JSON.stringify(novo, null, 2) + '\n' });
       await cliente.gravar(ramo, arquivos, 'Atualiza o conteúdo do site pelo modo edição');
       setImagens((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v && { ...v, pendente: undefined }])));
+      setMidias((m) => Object.fromEntries(Object.entries(m).filter(([src]) => usadas.has(src)).map(([src, v]) => [src, { previa: v.previa }])));
       setBruto(novo);
       setSalvo(instantaneo);
       setRecado({ tom: 'ok', texto: 'Salvo! As mudanças ficam no ar em cerca de 2 minutos.' });
@@ -151,12 +192,29 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
     window.location.assign('/');
   }
 
+  const moverPublicacao = useCallback((id: string, delta: number) => {
+    setPublicacoes((l) => {
+      const lista = [...(l ?? basePublicacoes)];
+      const i = lista.findIndex((p) => p.id === id), j = i + delta;
+      if (i < 0 || j < 0 || j >= lista.length) return l;
+      [lista[i], lista[j]] = [lista[j], lista[i]];
+      return lista;
+    });
+  }, [basePublicacoes]);
+
   const valor: Edicao = useMemo(() => ({
     ativo, setTexto, versao: (k: string) => versoes[k] ?? 0, escolherImagem,
     abrirDados: () => { setSiteTocado(true); setModal('dados'); },
     abrirContas: () => setModal('contas'),
+    editarDestaque: (id: string | null) => setEditor({ tipo: 'destaque', id }),
+    editarPublicacao: (id: string | null) => setEditor({ tipo: 'publicacao', id }),
+    moverPublicacao,
     aplicar,
-  }), [ativo, setTexto, versoes, escolherImagem, aplicar]);
+  }), [ativo, setTexto, versoes, escolherImagem, moverPublicacao, aplicar]);
+
+  const apoioMidia = useMemo(() => ({ previa, registrar: registrarMidia }), [previa, registrarMidia]);
+  const destaqueAberto = editor?.tipo === 'destaque' && editor.id ? listaDestaques.find((d) => d.id === editor.id) ?? null : null;
+  const publicacaoAberta = editor?.tipo === 'publicacao' && editor.id ? listaPublicacoes.find((p) => p.id === editor.id) ?? null : null;
 
   const naPrestacaoAtiva = prestacaoAtiva ?? !!(bruto?.prestacao_ativa);
   return (
@@ -206,6 +264,23 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
         <Modal aberto titulo="Prestação de contas: entradas e gastos" onFechar={() => setModal(null)} largura="max-w-4xl">
           <div data-edicao-ui><ContasArquivo cliente={cliente} ramo={ramo} /></div>
         </Modal>
+      )}
+      {ativo && editor?.tipo === 'destaque' && (
+        <Suspense fallback={null}>
+          <EditorDestaque key={editor.id ?? 'novo'} inicial={destaqueAberto} midia={apoioMidia} total={listaDestaques.length}
+            posicao={destaqueAberto ? listaDestaques.indexOf(destaqueAberto) : 0}
+            onFechar={() => setEditor(null)}
+            onExcluir={(id) => { setDestaques(listaDestaques.filter((d) => d.id !== id)); setEditor(null); }}
+            onConcluir={(d, pos) => { const resto = listaDestaques.filter((x) => x.id !== d.id); resto.splice(Math.min(pos, resto.length), 0, d); setDestaques(lerDestaques(resto)); setEditor(null); }} />
+        </Suspense>
+      )}
+      {ativo && editor?.tipo === 'publicacao' && (
+        <Suspense fallback={null}>
+          <EditorPublicacao key={editor.id ?? 'nova'} inicial={publicacaoAberta} midia={apoioMidia}
+            onFechar={() => setEditor(null)}
+            onExcluir={(id) => { setPublicacoes(listaPublicacoes.filter((p) => p.id !== id)); setEditor(null); }}
+            onConcluir={(p) => { setPublicacoes(lerPublicacoes(listaPublicacoes.some((x) => x.id === p.id) ? listaPublicacoes.map((x) => (x.id === p.id ? p : x)) : [p, ...listaPublicacoes])); setEditor(null); }} />
+        </Suspense>
       )}
     </EdicaoCtx.Provider>
   );

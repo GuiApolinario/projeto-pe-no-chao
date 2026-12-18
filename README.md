@@ -10,12 +10,12 @@ Endereço: **https://projetopenochao.ggsistemas.dev.br**
 
 **Site público**
 - **Prestação de contas** (aba): entrou × saiu, gráficos, onde o dinheiro foi aplicado e comprovantes em fotos — alimentada por uma área simples da equipe (veja docs/PRESTACAO.md).
-- Página inicial com a identidade visual do projeto, quem somos, atividades recentes e campanha com meta.
+- Página inicial com a cara do Instagram do projeto (@penochaosorocaba): foto de perfil e bio, **stories em destaques** (abrem em tela cheia, como no app), **grade de publicações**, quem somos, como ajudar, atividades recentes e campanha com meta. No celular, barra de atalhos embaixo com o botão de doar no meio.
 - **Doe**: PIX com QR Code e "copia e cola" (com valores sugeridos), lista do que o projeto precisa, doação de alimentos/materiais, voluntariado e parcerias.
 - **Transparência**: totais recebidos e pagos por período publicado e onde o dinheiro foi aplicado — sem nomes de doadores, fornecedores ou crianças.
 - Contato com consentimento LGPD e página de privacidade.
 
-**Editar o site** (`/editar-site`, sem banco de dados): a equipe edita **direto na página** (clicando nos textos e imagens): textos, logotipo, PIX (com envio da imagem do QR Code), contatos e lançamentos da prestação de contas. Tudo é gravado no GitHub.
+**Editar o site** (`/editar-site`, sem banco de dados): a equipe edita **direto na página** (clicando nos textos e imagens): textos, logotipo, foto de perfil, **stories (destaques) e publicações no estilo do Instagram**, PIX (com envio da imagem do QR Code), contatos e lançamentos da prestação de contas. Tudo é gravado no GitHub.
 
 **Área da equipe da prestação de contas** (`/prestacao-de-contas/gerenciar`): lançar entradas, gastos e comprovantes; mudar PIX, contatos, textos, campanha e necessidades **sem mexer no GitHub**; gerenciar acessos e ver a saúde do banco. Um robô diário (GitHub Actions) mantém o banco ativo.
 
@@ -35,7 +35,7 @@ React + TypeScript + Vite + Tailwind · Supabase (PostgreSQL, Auth, Storage) com
 ## Documentação
 | Documento | Conteúdo |
 |---|---|
-| [docs/EDITAR-O-SITE.md](docs/EDITAR-O-SITE.md) | **Editar o site sem programar**: textos, imagens, QR Code do PIX e contatos (sem banco de dados) |
+| [docs/EDITAR-O-SITE.md](docs/EDITAR-O-SITE.md) | **Editar o site sem programar**: textos, imagens, stories e publicações, QR Code do PIX e contatos (sem banco de dados) |
 | [docs/PRESTACAO.md](docs/PRESTACAO.md) | **Aba “Prestação de contas”** (gráficos + área da equipe com fotos): como ver, ativar e usar |
 | [docs/INSTALACAO.md](docs/INSTALACAO.md) | **Passo a passo**: Supabase, GitHub, publicação na GGsistemas e DNS no Registro.br |
 | [docs/USO.md](docs/USO.md) | Manual de uso e rotina de fechamento mensal |

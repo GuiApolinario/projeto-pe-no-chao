@@ -3,6 +3,7 @@ import { supabase, supabaseConfigurado } from '../lib/supabase';
 import { obterCliente, temBackend, type ConfigPrestacao } from '../prestacao/config';
 import { mesclarConfig } from '../prestacao/siteConfig';
 import { useEdicao } from './contextoEdicao';
+import { lerDestaques, lerPublicacoes, type Destaque, type Publicacao } from './historias';
 
 export interface ConfigSite extends ConfigPrestacao {
   necessidades?: { titulo: string; descricao?: string; prioridade?: string }[];
@@ -10,12 +11,23 @@ export interface ConfigSite extends ConfigPrestacao {
   whatsapp?: string | null; instagram?: string | null; email?: string | null; endereco?: string | null; texto_sobre?: string | null;
   textos?: Record<string, string> | null; imagens?: Record<string, string> | null; github_repo?: string | null;
   mostrar_transparencia?: boolean; campanha_titulo?: string | null; campanha_meta?: string | null; campanha_arrecadado?: string | null;
+  /** stories da equipe (destaques) e publicações da grade, no jeito do Instagram */
+  destaques?: Destaque[]; publicacoes?: Publicacao[];
 }
 
 let cacheConfig: Promise<ConfigSite> | null = null;
 
+/** Stories e publicações passam pela checagem antes de aparecer (item mal formado fica de fora). */
+function comHistorias(c: ConfigSite): ConfigSite {
+  return { ...c, destaques: lerDestaques(c.destaques), publicacoes: lerPublicacoes(c.publicacoes) };
+}
+
 /** Base: site.json (publicado com o site). Por cima: o que a equipe salvou no painel (tabela pc_site). */
 async function carregarConfig(): Promise<ConfigSite> {
+  return comHistorias(await carregarBruta());
+}
+
+async function carregarBruta(): Promise<ConfigSite> {
   if (supabaseConfigurado) {
     const { data } = await supabase.from('configuracoes').select('valor').eq('chave', 'site').maybeSingle();
     return (data?.valor as ConfigSite) ?? {};

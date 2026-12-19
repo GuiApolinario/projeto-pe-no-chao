@@ -52,10 +52,8 @@ export const CAMPOS_CONTEUDO: CampoConteudo[] = [
 
   // ---- página inicial: números do topo, histórias, fotos das ações e Instagram
   { grupo: 'perfil', chave: 'perfil.categoria', rotulo: 'Etiqueta do topo (ao lado da cidade)', padrao: 'Projeto social' },
-  { grupo: 'perfil', chave: 'perfil.n1', rotulo: 'Número 1 (topo da página inicial)', padrao: '2' },
-  { grupo: 'perfil', chave: 'perfil.r1', rotulo: 'Número 1: o que conta', padrao: 'bairros' },
-  { grupo: 'perfil', chave: 'perfil.n2', rotulo: 'Número 2 (topo da página inicial)', padrao: '5' },
-  { grupo: 'perfil', chave: 'perfil.r2', rotulo: 'Número 2: o que conta', padrao: 'frentes de ação' },
+  { grupo: 'perfil', chave: 'perfil.n2', rotulo: 'Número (topo da página inicial)', padrao: '5' },
+  { grupo: 'perfil', chave: 'perfil.r2', rotulo: 'Número: o que conta', padrao: 'frentes de ação' },
   { grupo: 'perfil', chave: 'stories.etiqueta', rotulo: 'Histórias: etiqueta', padrao: 'Histórias' },
   { grupo: 'perfil', chave: 'stories.titulo', rotulo: 'Histórias: título', padrao: 'Momentos que a gente vive junto' },
   { grupo: 'perfil', chave: 'stories.texto', rotulo: 'Histórias: texto', padrao: 'Fotos e vídeos curtinhos das nossas ações. Toque em uma história para ver.', longo: true },

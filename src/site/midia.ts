@@ -41,8 +41,9 @@ export async function prepararVideo(f: File): Promise<MidiaPronta> {
 }
 
 /** Capa redonda do destaque: recorte quadrado (320 px) de uma foto ou de um quadro do vídeo. */
+/** Capa do cartão da história: recorte em pé (3:4), um pouco acima do centro. */
 export async function gerarCapa(url: string, video: boolean): Promise<Uint8Array> {
-  const LADO = 320;
+  const LARGURA = 360, ALTURA = 480;
   let fonte: CanvasImageSource, w: number, h: number, fechar = () => {};
   if (video) {
     const v = document.createElement('video');
@@ -56,13 +57,14 @@ export async function gerarCapa(url: string, video: boolean): Promise<Uint8Array
     fonte = bmp; w = bmp.width; h = bmp.height; fechar = () => bmp.close();
   }
   if (!w || !h) throw new ErroArquivo('Não consegui montar a capa com esta tela.');
-  const lado = Math.min(w, h);
-  const sx = (w - lado) / 2, sy = (h - lado) * 0.35; // em fotos em pé, rostos costumam ficar mais para cima
+  const proporcao = LARGURA / ALTURA;
+  const cw = Math.min(w, h * proporcao), ch = cw / proporcao;
+  const sx = (w - cw) / 2, sy = (h - ch) * 0.35; // em fotos em pé, rostos costumam ficar mais para cima
   const canvas = document.createElement('canvas');
-  canvas.width = LADO; canvas.height = LADO;
+  canvas.width = LARGURA; canvas.height = ALTURA;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, LADO, LADO);
-  ctx.drawImage(fonte, sx, sy, lado, lado, 0, 0, LADO, LADO);
+  ctx.fillStyle = '#FEF6DF'; ctx.fillRect(0, 0, LARGURA, ALTURA);
+  ctx.drawImage(fonte, sx, sy, cw, ch, 0, 0, LARGURA, ALTURA);
   fechar();
   const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.86));
   if (!blob) throw new ErroArquivo('Não foi possível preparar a capa.');

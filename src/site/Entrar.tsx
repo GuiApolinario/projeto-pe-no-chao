@@ -8,7 +8,7 @@ function Moldura({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sol-50 to-white p-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-xl ring-1 ring-sol-100">
-        <Link to="/"><img src="/logo-640.jpg" alt="Projeto Pé no Chão" className="mx-auto mb-5 h-20 w-auto" /></Link>
+        <Link to="/"><img src="/logo-horizontal.jpg" alt="Projeto Pé no Chão" className="mx-auto mb-5 h-20 w-auto" /></Link>
         {children}
       </div>
     </div>

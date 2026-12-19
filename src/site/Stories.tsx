@@ -1,22 +1,23 @@
-// Stories no jeito do Instagram: destaques em círculos e visualizador em tela cheia
-// (barrinhas de progresso, toque nas laterais para passar, segurar para pausar, arrastar para baixo para fechar).
+// Histórias do projeto: cartões na página inicial e a história aberta em tela cheia
+// (barrinhas de tempo, toque nas laterais para passar, segurar para pausar, arrastar para baixo para fechar).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChevronLeft, ChevronRight, HandHeart, Heart, Link2, Package, Pause, Pencil, Play, Plus, Send, Sun, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChartColumn, Check, ChevronLeft, ChevronRight, HandHeart, Heart, Package, Pause, Pencil, Play, Plus, Share2, Sun, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
 import { cx } from '../components/ui';
 import { dinheiro } from '../lib/formato';
 import { assinatura, duracaoMs, ehInterno, fundoDe, type DestaqueExibido, type IconeAuto, type ItemStory } from './historias';
+import { Pe } from './marca';
 
 export interface Perfil {
   nome: string;
   /** usuário do Instagram, sem @ */
   usuario?: string | null;
-  avatar: string;
+  /** logotipo (o sol com o pezinho) */
+  logo: string;
   /** link do WhatsApp já pronto (ou null) */
   whatsapp?: (texto: string) => string | null;
   instagram?: string | null;
-  rotuloResponder?: string;
 }
 
 // ------------------------------------------------------------------ “já vi”
@@ -52,32 +53,33 @@ export function ProvedorStories({ children }: { children: ReactNode }) {
   );
 }
 
-// ------------------------------------------------------------------ anel e capa
-/** Anel colorido (story novo) ou cinza (já visto), com o espaço branco entre o anel e a foto. */
-export function Anel({ visto, fino, children, className }: { visto?: boolean; fino?: boolean; children: ReactNode; className?: string }) {
-  return (
-    <span className={cx('block rounded-full', fino ? 'p-[2px]' : 'p-[3px]', visto ? 'bg-neutral-300' : 'anel-story', className)}>
-      <span className={cx('block h-full w-full overflow-hidden rounded-full bg-white', fino ? 'p-[2px]' : 'p-[3px]')}>{children}</span>
-    </span>
-  );
-}
-
+// ------------------------------------------------------------------ cartões
 const ICONES: Record<IconeAuto, LucideIcon> = { quem: Sun, doe: Heart, precisamos: Package, voluntarios: HandHeart, transparencia: ChartColumn };
 
-export function CapaDestaque({ d, avatar }: { d: DestaqueExibido; avatar: string }) {
-  if (d.capa) return <img src={d.capa} alt="" loading="lazy" className="h-full w-full rounded-full object-cover" />;
-  if (d.auto === 'quem') return <img src={avatar} alt="" className="h-full w-full rounded-full object-cover" />;
+/** Capa do cartão: a foto escolhida pela equipe ou, nas histórias montadas com o texto do site, um fundo com ícone. */
+export function CapaHistoria({ d, logo }: { d: DestaqueExibido; logo: string }) {
+  if (d.capa) return <img src={d.capa} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />;
+  const primeira = d.itens.find((i) => i.tipo === 'foto' && i.src);
+  if (primeira?.src) return <img src={primeira.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />;
+  const texto = d.itens.find((i) => i.tipo === 'texto');
+  const f = fundoDe(d.fundoCapa ?? texto?.fundo);
+  const cor = f.claro ? 'text-terra-800' : 'text-creme-100';
+  if (d.auto === 'quem') return (
+    <span className="flex h-full w-full items-center justify-center" style={{ background: f.css }}>
+      <img src={logo} alt="" className="aspect-square h-auto w-[64%] rounded-full bg-creme-100 object-contain shadow-[0_6px_0_rgba(74,35,18,0.85)]" />
+    </span>
+  );
   const Ic = d.auto ? ICONES[d.auto] : null;
-  const f = fundoDe(d.fundoCapa ?? d.itens.find((i) => i.tipo === 'texto')?.fundo);
   return (
-    <span className={cx('flex h-full w-full items-center justify-center rounded-full', f.claro ? 'text-neutral-900' : 'text-white')} style={{ background: f.css }}>
-      {Ic ? <Ic className="h-[42%] w-[42%]" strokeWidth={2.2} /> : <span className="font-titulo text-2xl font-extrabold">{d.titulo.slice(0, 1).toUpperCase()}</span>}
+    <span className={cx('relative flex h-full w-full items-center justify-center overflow-hidden p-3 text-center', cor)} style={{ background: f.css }}>
+      <Pe cor="currentColor" espelhar className="absolute -bottom-3 -left-2 h-[46%] w-auto -rotate-[18deg] opacity-[0.14]" />
+      {Ic ? <Ic className="relative h-[34%] w-[34%]" strokeWidth={2.2} /> : <span className="relative line-clamp-5 font-titulo text-[1.05rem] font-bold leading-tight">{texto?.titulo || texto?.legenda || d.titulo}</span>}
     </span>
   );
 }
 
-// ------------------------------------------------------------------ barra de destaques
-export function BarraDestaques({ destaques, perfil, rotulo, editando, onEditar, onNovo }: {
+/** Histórias na página: cartões em pé, com selo “Nova” no que a pessoa ainda não viu. */
+export function CartoesHistorias({ destaques, perfil, rotulo, editando, onEditar, onNovo }: {
   destaques: DestaqueExibido[]; perfil: Perfil; rotulo: (d: DestaqueExibido) => ReactNode;
   editando?: boolean; onEditar?: (id: string) => void; onNovo?: () => void;
 }) {
@@ -85,27 +87,32 @@ export function BarraDestaques({ destaques, perfil, rotulo, editando, onEditar, 
   const vistos = useVistos();
   if (!destaques.length && !editando) return null;
   return (
-    <ul className="sem-barra -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 pt-1 sm:gap-5" aria-label="Destaques (stories)" data-teste="destaques">
-      {destaques.map((d, k) => (
-        <li key={d.id} className="flex w-[84px] shrink-0 snap-start flex-col items-center gap-1.5 sm:w-[92px]">
-          <div className="relative">
-            <button type="button" onClick={() => st?.abrir(destaques, k, perfil)} aria-label={`Ver o destaque ${d.titulo || 'sem nome'}`} data-teste="abrir-destaque"
-              className="block h-[72px] w-[72px] rounded-full transition-transform active:scale-95 sm:h-[86px] sm:w-[86px]">
-              <Anel visto={vistos.has(assinatura(d))} className="h-full w-full"><CapaDestaque d={d} avatar={perfil.avatar} /></Anel>
-            </button>
-            {editando && !d.auto && onEditar && (
-              <button type="button" data-edicao-ui data-teste="editar-destaque" onClick={() => onEditar(d.id)} aria-label={`Editar o destaque ${d.titulo}`}
-                className="absolute -right-1 -top-1 rounded-full bg-sky-600 p-1.5 text-white shadow ring-2 ring-white hover:bg-sky-700"><Pencil className="h-3.5 w-3.5" /></button>
-            )}
-          </div>
-          <span className="w-full truncate text-center text-[11.5px] font-medium text-neutral-800 sm:text-xs">{rotulo(d)}</span>
-        </li>
-      ))}
+    <ul className="sem-barra -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 pt-1 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0" aria-label="Histórias" data-teste="destaques">
+      {destaques.map((d, k) => {
+        const visto = vistos.has(assinatura(d));
+        return (
+          <li key={d.id} className="w-[138px] shrink-0 snap-start sm:w-[160px] lg:w-auto">
+            <div className="relative">
+              <button type="button" onClick={() => st?.abrir(destaques, k, perfil)} aria-label={`Ver a história ${d.titulo || 'sem nome'}${visto ? '' : ' (nova)'}`} data-teste="abrir-destaque"
+                className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[1.4rem] bg-creme-200 shadow-[0_3px_0_rgba(74,35,18,0.18)] ring-1 ring-terra-700/10 transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_24px_-12px_rgba(74,35,18,0.5)]">
+                <CapaHistoria d={d} logo={perfil.logo} />
+                <span className="absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-creme-100/95 text-terra-800 shadow transition group-hover:scale-110" aria-hidden="true"><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
+                {!visto && <span className="absolute left-2.5 top-2.5 rounded-full bg-sol-500 px-2.5 py-1 text-[10px] font-extrabold uppercase leading-none tracking-wider text-terra-800 shadow-sm" data-teste="historia-nova">Nova</span>}
+              </button>
+              {editando && !d.auto && onEditar && (
+                <button type="button" data-edicao-ui data-teste="editar-destaque" onClick={() => onEditar(d.id)} aria-label={`Editar a história ${d.titulo}`}
+                  className="absolute -right-1.5 -top-1.5 rounded-full bg-sky-600 p-2 text-white shadow ring-2 ring-white hover:bg-sky-700"><Pencil className="h-4 w-4" /></button>
+              )}
+            </div>
+            <p className="mt-2.5 px-1 font-titulo text-[1.05rem] font-bold leading-tight text-terra-800">{rotulo(d)}</p>
+            <p className="px-1 text-xs font-medium text-terra-500">{d.itens.length} {d.itens.length === 1 ? 'tela' : 'telas'}</p>
+          </li>
+        );
+      })}
       {editando && onNovo && (
-        <li className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 sm:w-[92px]">
-          <button type="button" data-edicao-ui data-teste="novo-destaque" onClick={onNovo} aria-label="Novo destaque"
-            className="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-dashed border-sky-500 bg-sky-50 text-sky-700 hover:bg-sky-100 sm:h-[86px] sm:w-[86px]"><Plus className="h-8 w-8" /></button>
-          <span className="text-xs font-semibold text-sky-700">Novo</span>
+        <li className="w-[138px] shrink-0 sm:w-[160px] lg:w-auto">
+          <button type="button" data-edicao-ui data-teste="novo-destaque" onClick={onNovo} aria-label="Nova história"
+            className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 rounded-[1.4rem] border-2 border-dashed border-sky-500 bg-sky-50 p-3 text-center text-sm font-bold text-sky-800 hover:bg-sky-100"><Plus className="h-8 w-8" />Nova história</button>
         </li>
       )}
     </ul>
@@ -115,30 +122,31 @@ export function BarraDestaques({ destaques, perfil, rotulo, editando, onEditar, 
 // ------------------------------------------------------------------ visualizador
 function Midia({ item, onPronto, videoRef, mudo, perfil }: { item: ItemStory; onPronto: () => void; videoRef: React.RefObject<HTMLVideoElement>; mudo: boolean; perfil: Perfil }) {
   if (item.tipo === 'foto' && item.src) return (
-    <div className="absolute inset-0 bg-neutral-900">
+    <div className="absolute inset-0 bg-terra-900">
       <img src={item.src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
       <img src={item.src} alt={item.legenda || ''} onLoad={onPronto} onError={onPronto} className="relative h-full w-full object-contain" draggable={false} />
     </div>
   );
   if (item.tipo === 'video' && item.src) return (
-    <div className="absolute inset-0 bg-black">
+    <div className="absolute inset-0 bg-terra-900">
       <video ref={videoRef} key={item.src} src={item.src} muted={mudo} playsInline autoPlay preload="auto" onLoadedData={onPronto} onError={onPronto} className="h-full w-full object-contain" aria-label={item.legenda || 'Vídeo'} />
     </div>
   );
   const f = fundoDe(item.fundo);
   return (
-    <div className={cx('absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-7 py-24 text-center', f.claro ? 'text-neutral-900' : 'text-white')} style={{ background: f.css }}>
-      {item.avatar && <img src={perfil.avatar} alt="" className="mb-6 h-28 w-28 rounded-full bg-white object-cover shadow-xl ring-4 ring-white/90" />}
-      {item.titulo && <p className={cx('font-titulo text-[clamp(1.7rem,6.5vw,2.5rem)] font-extrabold leading-[1.08]', !f.claro && 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.25)]')}>{item.titulo}</p>}
-      {item.legenda && <p className={cx('mt-4 whitespace-pre-line font-medium leading-snug', item.titulo ? 'text-[1.06rem]' : 'text-[1.3rem] font-semibold', !f.claro && 'drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)]')}>{item.legenda}</p>}
+    <div className={cx('absolute inset-0 flex flex-col items-center justify-center overflow-hidden overflow-y-auto px-7 py-24 text-center', f.claro ? 'text-terra-800' : 'text-creme-50')} style={{ background: f.css }}>
+      <Pe cor="currentColor" className="pointer-events-none absolute -bottom-10 -right-8 h-56 w-auto rotate-[20deg] opacity-[0.08]" />
+      {item.logo && <img src={perfil.logo} alt="" className="relative mb-6 h-32 w-32 rounded-full bg-creme-100 object-contain shadow-[0_8px_0_rgba(74,35,18,0.85)]" />}
+      {item.titulo && <p className="relative font-titulo text-[clamp(1.7rem,6.5vw,2.5rem)] font-extrabold leading-[1.08]">{item.titulo}</p>}
+      {item.legenda && <p className={cx('relative mt-4 whitespace-pre-line font-medium leading-snug', item.titulo ? 'text-[1.06rem]' : 'text-[1.3rem] font-semibold')}>{item.legenda}</p>}
       {item.lista && (
-        <ul className="mt-6 flex flex-wrap justify-center gap-2">
-          {item.lista.map((x) => <li key={x} className="rounded-full bg-white px-4 py-2 text-[0.95rem] font-bold text-neutral-900 shadow-sm">{x}</li>)}
+        <ul className="relative mt-6 flex flex-wrap justify-center gap-2">
+          {item.lista.map((x) => <li key={x} className={cx('rounded-full px-4 py-2 text-[0.95rem] font-bold shadow-sm', f.claro ? 'bg-terra-700 text-creme-50' : 'bg-creme-100 text-terra-800')}>{x}</li>)}
         </ul>
       )}
       {item.progresso && (
-        <div className="mt-6 w-full max-w-[15rem]">
-          <div className="h-3 overflow-hidden rounded-full bg-white/60 ring-2 ring-neutral-900/80"><div className="h-full rounded-full bg-marca-rosa" style={{ width: `${Math.min(100, (item.progresso.valor / item.progresso.meta) * 100)}%` }} /></div>
+        <div className="relative mt-6 w-full max-w-[15rem]">
+          <div className="h-4 overflow-hidden rounded-full bg-creme-50/70 ring-2 ring-terra-800"><div className="h-full rounded-full bg-terra-700" style={{ width: `${Math.min(100, (item.progresso.valor / item.progresso.meta) * 100)}%` }} /></div>
           <p className="mt-2 text-sm font-bold">{dinheiro(item.progresso.valor)} de {dinheiro(item.progresso.meta)}</p>
         </div>
       )}
@@ -148,16 +156,17 @@ function Midia({ item, onPronto, videoRef, mudo, perfil }: { item: ItemStory; on
 
 function BotaoLink({ item, onSair }: { item: ItemStory; onSair: () => void }) {
   if (!item.link) return null;
-  const cls = 'inline-flex max-w-full items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold uppercase tracking-wide text-ig-azul shadow-lg ring-1 ring-black/5 active:scale-95';
-  const conteudo = <><Link2 className="h-4 w-4 shrink-0" /><span className="truncate">{item.link.rotulo}</span></>;
+  const cls = 'botao-chao inline-flex max-w-full items-center gap-2 rounded-full bg-sol-500 px-5 py-3 text-[0.95rem] font-extrabold text-terra-800 [--chao:#1E0D05]';
+  const conteudo = <><span className="truncate">{item.link.rotulo}</span><ArrowRight className="h-4 w-4 shrink-0" /></>;
   return ehInterno(item.link.url)
     ? <Link to={item.link.url} onClick={onSair} className={cls} data-teste="link-story">{conteudo}</Link>
     : <a href={item.link.url} target="_blank" rel="noopener noreferrer" className={cls} data-teste="link-story">{conteudo}</a>;
 }
 
-export function VisualizadorStories({ destaques, inicio, perfil, onFechar }: { destaques: DestaqueExibido[]; inicio: number; perfil: Perfil; onFechar: () => void }) {
+export function VisualizadorStories({ destaques, inicio, perfil, onFechar, semCompartilhar }: { destaques: DestaqueExibido[]; inicio: number; perfil: Perfil; onFechar: () => void; semCompartilhar?: boolean }) {
   const [pos, setPos] = useState({ d: Math.min(Math.max(0, inicio), destaques.length - 1), i: 0 });
   const [pausado, setPausado] = useState(false);
+  const [copiado, setCopiado] = useState(false);
   const [pronto, setPronto] = useState(false);
   const [mudo, setMudo] = useState(true);
   const [progresso, setProgresso] = useState(0);
@@ -283,60 +292,66 @@ export function VisualizadorStories({ destaques, inicio, perfil, onFechar }: { d
   }
   function aoCancelar() { const t = toque.current; toque.current = null; if (t) { clearTimeout(t.timer); if (t.segurou) setPausado(false); } }
 
-  const responder = perfil.whatsapp?.(`Olá! Vi o story “${destaque.titulo}” no site do ${perfil.nome}.`) ?? (perfil.usuario ? `https://ig.me/m/${perfil.usuario}` : null);
-  const temMidiaEmBaixo = item.tipo !== 'texto' && !!item.legenda;
+  async function compartilhar() {
+    const url = `${window.location.origin}/?story=${encodeURIComponent(destaque.id.replace(/^auto-/, ''))}`;
+    setPausado(true);
+    try {
+      if (navigator.share) { await navigator.share({ title: `${destaque.titulo} · ${perfil.nome}`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setCopiado(true); setTimeout(() => setCopiado(false), 2500);
+    } catch { /* cancelado ou sem permissão */ }
+  }
+
+  const temLegenda = item.tipo !== 'texto' && !!item.legenda;
   const n = destaque.itens.length;
+  const botaoTopo = 'rounded-full p-2 text-creme-50 hover:bg-creme-100/15';
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-neutral-950" role="dialog" aria-modal="true" aria-label={`Stories: ${destaque.titulo}`} data-teste="stories">
-      {/* computador: fechar no canto e setas para trocar de destaque */}
-      <button type="button" onClick={() => fechar.current()} className="absolute right-4 top-4 z-20 hidden rounded-full p-2 text-white/90 hover:bg-white/10 md:block" aria-label="Fechar stories"><X className="h-8 w-8" /></button>
-      <div ref={caixa} tabIndex={-1} className="relative h-[100dvh] w-full outline-none focus-visible:outline-none md:h-[min(92vh,880px)] md:w-auto md:aspect-[9/16]">
-        {(pos.d > 0 || pos.i > 0) && <button type="button" onClick={voltar} aria-label="Anterior" className="absolute -left-14 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-neutral-900 shadow hover:bg-white md:block"><ChevronLeft className="h-6 w-6" /></button>}
-        <button type="button" onClick={avancar} aria-label="Próximo" className="absolute -right-14 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-neutral-900 shadow hover:bg-white md:block"><ChevronRight className="h-6 w-6" /></button>
+    <div className="foco-claro fixed inset-0 z-[80] flex items-center justify-center bg-terra-900" role="dialog" aria-modal="true" aria-label={`História: ${destaque.titulo}`} data-teste="stories">
+      {/* computador: fechar no canto e setas para passar */}
+      <button type="button" onClick={() => fechar.current()} className="absolute right-4 top-4 z-20 hidden rounded-full bg-creme-100 p-2 text-terra-800 shadow hover:bg-white md:block" aria-label="Fechar a história"><X className="h-6 w-6" /></button>
+      <div ref={caixa} tabIndex={-1} className="relative h-[100dvh] w-full outline-none focus-visible:outline-none md:h-[min(90vh,860px)] md:w-auto md:aspect-[9/16]">
+        {(pos.d > 0 || pos.i > 0) && <button type="button" onClick={voltar} aria-label="Anterior" className="absolute -left-16 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-creme-100 p-2 text-terra-800 shadow hover:bg-white md:block"><ChevronLeft className="h-6 w-6" /></button>}
+        <button type="button" onClick={avancar} aria-label="Próximo" className="absolute -right-16 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-creme-100 p-2 text-terra-800 shadow hover:bg-white md:block"><ChevronRight className="h-6 w-6" /></button>
 
-        <div className="relative h-full w-full touch-none select-none overflow-hidden bg-black md:rounded-xl"
+        <div className="relative h-full w-full touch-none select-none overflow-hidden bg-terra-900 md:rounded-[1.75rem] md:ring-4 md:ring-sol-500"
           onPointerDown={aoPressionar} onPointerUp={aoSoltar} onPointerCancel={aoCancelar} onPointerLeave={aoCancelar} onContextMenu={(e) => e.preventDefault()}>
           <Midia key={`${pos.d}-${pos.i}`} item={item} onPronto={() => setPronto(true)} videoRef={video} mudo={mudo} perfil={perfil} />
 
-          {/* topo: barrinhas e quem postou */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/55 via-black/20 to-transparent px-2 pb-10 pt-[max(0.5rem,env(safe-area-inset-top))]">
+          {/* topo: barrinhas de tempo, nome da história e botões */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-terra-900/80 via-terra-900/30 to-transparent px-3 pb-12 pt-[max(0.65rem,env(safe-area-inset-top))]">
             <div className="flex gap-1" aria-hidden="true">
               {destaque.itens.map((it, k) => (
-                <span key={it.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
-                  <span className="block h-full rounded-full bg-white" style={{ width: k < pos.i ? '100%' : k === pos.i ? `${progresso * 100}%` : '0%' }} />
+                <span key={it.id} className="h-1 flex-1 overflow-hidden rounded-full bg-creme-100/35">
+                  <span className="block h-full rounded-full bg-sol-400" style={{ width: k < pos.i ? '100%' : k === pos.i ? `${progresso * 100}%` : '0%' }} />
                 </span>
               ))}
             </div>
-            <div className="mt-2.5 flex items-center gap-2 px-1">
-              <img src={perfil.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-1 ring-white/50" />
-              <p className="min-w-0 truncate text-sm text-white"><span className="font-semibold">{perfil.usuario || perfil.nome}</span> <span className="text-white/75">· {destaque.titulo}</span></p>
+            <div className="mt-3 flex items-center gap-2.5">
+              <img src={perfil.logo} alt="" className="h-10 w-10 shrink-0 rounded-full bg-creme-100 object-contain" />
+              <div className="min-w-0 leading-tight">
+                <p className="truncate font-titulo text-lg font-bold text-white">{destaque.titulo}</p>
+                <p className="truncate text-xs font-medium text-creme-100/85">{perfil.nome} · {pos.i + 1} de {n}</p>
+              </div>
               <div className="pointer-events-auto ml-auto flex shrink-0 items-center">
-                {item.tipo === 'video' && <button type="button" onClick={() => setMudo((m) => !m)} className="rounded-full p-2 text-white hover:bg-white/10" aria-label={mudo ? 'Ligar o som' : 'Desligar o som'}>{mudo ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>}
-                <button type="button" onClick={() => setPausado((p) => !p)} className="rounded-full p-2 text-white hover:bg-white/10" aria-label={pausado ? 'Continuar' : 'Pausar'} data-teste="pausar-story">{pausado ? <Play className="h-5 w-5 fill-white" /> : <Pause className="h-5 w-5 fill-white" />}</button>
-                <button type="button" onClick={() => fechar.current()} className="rounded-full p-2 text-white hover:bg-white/10 md:hidden" aria-label="Fechar stories" data-teste="fechar-story"><X className="h-6 w-6" /></button>
+                {item.tipo === 'video' && <button type="button" onClick={() => setMudo((m) => !m)} className={botaoTopo} aria-label={mudo ? 'Ligar o som' : 'Desligar o som'}>{mudo ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>}
+                {!semCompartilhar && <button type="button" onClick={compartilhar} className={botaoTopo} aria-label="Compartilhar esta história" data-teste="compartilhar-story">{copiado ? <Check className="h-5 w-5 text-sol-300" /> : <Share2 className="h-5 w-5" />}</button>}
+                <button type="button" onClick={() => setPausado((p) => !p)} className={botaoTopo} aria-label={pausado ? 'Continuar' : 'Pausar'} data-teste="pausar-story">{pausado ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}</button>
+                <button type="button" onClick={() => fechar.current()} className={cx(botaoTopo, 'md:hidden')} aria-label="Fechar a história" data-teste="fechar-story"><X className="h-6 w-6" /></button>
               </div>
             </div>
+            {copiado && <p className="mt-2 text-right text-xs font-bold text-sol-300" role="status">Link copiado!</p>}
           </div>
 
-          {!pronto && <div className="absolute inset-0 z-[5] flex items-center justify-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" /></div>}
+          {!pronto && <div className="absolute inset-0 z-[5] flex items-center justify-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-creme-100/30 border-t-sol-400" /></div>}
 
-          {/* base: legenda, link e resposta */}
-          <div className={cx('absolute inset-x-0 bottom-0 z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-16', (temMidiaEmBaixo || responder) && 'bg-gradient-to-t from-black/65 via-black/25 to-transparent')}>
-            {(item.link || temMidiaEmBaixo) && (
-              <div className="mb-4 flex flex-col items-center gap-3 px-2 text-center">
-                {item.link && <BotaoLink item={item} onSair={() => fechar.current()} />}
-                {temMidiaEmBaixo && <p className="max-w-full whitespace-pre-line rounded-xl bg-black/45 px-3 py-1.5 text-[0.95rem] font-medium leading-snug text-white">{item.legenda}</p>}
-              </div>
-            )}
-            <div className="flex items-center gap-3">
-              {responder
-                ? <a href={responder} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate rounded-full border border-white/70 px-4 py-2.5 text-sm text-white/90 hover:bg-white/10" data-teste="responder-story">{perfil.rotuloResponder || 'Enviar mensagem…'}</a>
-                : <span className="flex-1" />}
-              <Link to="/doe" onClick={() => fechar.current()} className="rounded-full p-1.5 text-white hover:bg-white/10" aria-label="Doar"><Heart className="h-7 w-7" /></Link>
-              {perfil.instagram && <a href={perfil.instagram} target="_blank" rel="noopener noreferrer" className="rounded-full p-1.5 text-white hover:bg-white/10" aria-label="Abrir o Instagram do projeto"><Send className="h-6 w-6 -rotate-12" /></a>}
+          {/* base: legenda e botão */}
+          {(item.link || temLegenda) && (
+            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 bg-gradient-to-t from-terra-900/80 via-terra-900/30 to-transparent px-4 pb-[max(1.4rem,env(safe-area-inset-bottom))] pt-16 text-center">
+              {temLegenda && <p className="max-w-full whitespace-pre-line rounded-2xl bg-terra-900/65 px-4 py-2 text-[0.95rem] font-medium leading-snug text-creme-50">{item.legenda}</p>}
+              {item.link && <BotaoLink item={item} onSair={() => fechar.current()} />}
             </div>
-          </div>
+          )}
         </div>
       </div>
       <p className="sr-only" aria-live="polite">{`${destaque.titulo}: tela ${pos.i + 1} de ${n}. ${item.titulo ?? ''} ${item.legenda ?? ''} ${(item.lista ?? []).join(', ')}`}</p>

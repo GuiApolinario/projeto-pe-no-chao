@@ -1,4 +1,4 @@
-// Dados do “perfil” do projeto (nome, @ do Instagram, foto redonda, WhatsApp), usados no topo, nos stories e nas publicações.
+// Dados do projeto usados em várias partes (nome, logotipo, @ do Instagram, WhatsApp): topo, histórias e fotos das ações.
 import { useMemo } from 'react';
 import { useConfigSite } from './config';
 import { imagemDe, tx } from './conteudo';
@@ -17,10 +17,9 @@ export function usePerfil(): Perfil {
     return {
       nome: tx(c?.textos, 'rodape.nome') || 'Projeto Pé no Chão',
       usuario: usuarioInstagram(c?.instagram),
-      avatar: imagemDe(c?.imagens, 'avatar'),
+      logo: imagemDe(c?.imagens, 'logo'),
       whatsapp: whats ? (t: string) => linkWhats(whats, t) : undefined,
       instagram: urlInstagram(usuarioInstagram(c?.instagram)),
-      rotuloResponder: tx(c?.textos, 'stories.responder'),
     };
   }, [c]);
 }

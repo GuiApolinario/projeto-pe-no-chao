@@ -44,9 +44,11 @@ describe('conteúdo editável', () => {
     expect(blocosDeTexto('   ')).toEqual([]);
   });
   it('imagens: padrão quando vazio', () => {
-    expect(imagemDe(undefined, 'logo')).toBe('/logo-640.jpg');
+    expect(imagemDe(undefined, 'logo')).toBe('/logo.svg');
     expect(imagemDe({ logo: '/imagens/x.png' }, 'logo')).toBe('/imagens/x.png');
-    expect(imagemDe({ logo: '' }, 'hero')).toBe('/logo.jpg');
+    expect(imagemDe({ logo: '' }, 'logo')).toBe('/logo.svg');
+    expect(imagemDe({ hero: '' }, 'hero')).toBe('');
+    expect(imagemDe({ hero: '/imagens/site/hero-1.jpg' }, 'hero')).toBe('/imagens/site/hero-1.jpg');
     expect(imagemDe({}, 'qr_pix')).toBe('');
   });
 });

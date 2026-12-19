@@ -61,6 +61,9 @@ O teste de navegador usa um servidor que *imita* o Supabase (autenticação e ar
 | O que | Como foi verificado | Resultado |
 |---|---|---|
 | Conteúdo editável (padrões, só diferenças são guardadas, destaque `*palavra*`, parágrafos) | `src/site/conteudo.test.ts` | ✔ 7 testes |
+| Histórias e fotos das ações (leitura segura do `site.json`, links só do próprio site ou `https://`, caminhos de fotos e vídeos, cores de fundo, só apaga o que saiu do site) | `src/site/historias.test.ts` | ✔ 21 testes |
+| Página inicial como visitante (Chromium, celular e computador) | histórias automáticas e da equipe; selo “Nova”; visualizador (teclado, toques, vídeo, botão de link, compartilhar, `?story=`); fotos das ações (janela, setas, “Quero ajudar”, `?post=`); menu do celular; sem rolagem para o lado | ✔ 35 verificações |
+| Modo edição das histórias e fotos (Chromium, GitHub simulado) | nova história com foto, vídeo e tela de texto; capa em pé (3:4); fotos das ações; foto dentro do sol; tudo num commit só; fotos sem EXIF/GPS e vídeo sem localização; o que sai do site é apagado; celular | ✔ 28 verificações |
 | Cliente do GitHub (commit único, não força, erros em português, caminhos perigosos) | `src/prestacao/github.test.ts` com API simulada | ✔ 6 testes |
 | Prestação em arquivo (leitura segura, ida e volta, caminhos de foto, sem anotação interna) | `src/prestacao/arquivo.test.ts` | ✔ 6 testes |
 | Fluxo no navegador (Chromium) com um GitHub simulado | chave errada; editar texto no lugar; trocar logotipo e QR Code; PIX inválido barrado; contatos ao vivo; um commit só; lançar entrada com foto (exige confirmar a tarja) e saída; visitante vê tudo publicado; excluir apaga a foto; celular | ✔ 37 verificações |

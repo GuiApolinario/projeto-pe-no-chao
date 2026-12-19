@@ -12,7 +12,7 @@ export interface CampoConteudo {
 
 export const GRUPOS: { id: string; titulo: string; descricao?: string }[] = [
   { id: 'menu', titulo: 'Menu e rodapé', descricao: 'Aparecem em todas as páginas.' },
-  { id: 'perfil', titulo: 'Perfil, stories e Instagram', descricao: 'Topo da página inicial, no jeito do Instagram.' },
+  { id: 'perfil', titulo: 'Histórias, fotos das ações e Instagram', descricao: 'Página inicial: números do topo, histórias, fotos das ações e o convite para o Instagram.' },
   { id: 'home', titulo: 'Página inicial' },
   { id: 'doe', titulo: 'Como ajudar (doações e voluntariado)' },
   { id: 'contato', titulo: 'Contato' },
@@ -43,39 +43,41 @@ export const CAMPOS_CONTEUDO: CampoConteudo[] = [
   { grupo: 'menu', chave: 'nav.ajudar', rotulo: 'Menu: Como ajudar', padrao: 'Como ajudar' },
   { grupo: 'menu', chave: 'nav.prestacao', rotulo: 'Menu: Prestação de contas', padrao: 'Prestação de contas' },
   { grupo: 'menu', chave: 'nav.contato', rotulo: 'Menu: Contato', padrao: 'Contato' },
-  { grupo: 'menu', chave: 'nav.doar', rotulo: 'Botão rosa do menu', padrao: 'Doe agora' },
+  { grupo: 'menu', chave: 'nav.doar', rotulo: 'Botão amarelo do menu', padrao: 'Doe agora' },
   { grupo: 'menu', chave: 'rodape.nome', rotulo: 'Rodapé: nome do projeto', padrao: 'Projeto Pé no Chão' },
   { grupo: 'menu', chave: 'rodape.descricao', rotulo: 'Rodapé: descrição', padrao: 'Ações com crianças e com a comunidade em Votorantim/SP.', longo: true },
   { grupo: 'menu', chave: 'rodape.titulo_contato', rotulo: 'Rodapé: título da coluna de contato', padrao: 'Fale com a gente' },
   { grupo: 'menu', chave: 'rodape.titulo_transparencia', rotulo: 'Rodapé: título da coluna de transparência', padrao: 'Transparência' },
   { grupo: 'menu', chave: 'rodape.assinatura', rotulo: 'Rodapé: linha final (depois do ©  e do ano)', padrao: 'Projeto Pé no Chão · Votorantim/SP' },
 
-  // ---- perfil (topo da página inicial), stories e Instagram
-  { grupo: 'perfil', chave: 'perfil.categoria', rotulo: 'Categoria (abaixo do nome, em cinza)', padrao: 'Projeto social' },
-  { grupo: 'perfil', chave: 'perfil.n1', rotulo: 'Número 1', padrao: '2' },
+  // ---- página inicial: números do topo, histórias, fotos das ações e Instagram
+  { grupo: 'perfil', chave: 'perfil.categoria', rotulo: 'Etiqueta do topo (ao lado da cidade)', padrao: 'Projeto social' },
+  { grupo: 'perfil', chave: 'perfil.n1', rotulo: 'Número 1 (topo da página inicial)', padrao: '2' },
   { grupo: 'perfil', chave: 'perfil.r1', rotulo: 'Número 1: o que conta', padrao: 'bairros' },
-  { grupo: 'perfil', chave: 'perfil.n2', rotulo: 'Número 2', padrao: '5' },
+  { grupo: 'perfil', chave: 'perfil.n2', rotulo: 'Número 2 (topo da página inicial)', padrao: '5' },
   { grupo: 'perfil', chave: 'perfil.r2', rotulo: 'Número 2: o que conta', padrao: 'frentes de ação' },
-  { grupo: 'perfil', chave: 'perfil.r_destaques', rotulo: 'Contador de destaques', padrao: 'destaques' },
-  { grupo: 'perfil', chave: 'perfil.r_publicacoes', rotulo: 'Contador de publicações', padrao: 'publicações' },
-  { grupo: 'perfil', chave: 'perfil.seguir', rotulo: 'Botão azul do Instagram', padrao: 'Seguir no Instagram' },
-  { grupo: 'perfil', chave: 'perfil.mensagem', rotulo: 'Botão de mensagem (WhatsApp)', padrao: 'Mensagem' },
-  { grupo: 'perfil', chave: 'stories.quem', rotulo: 'Destaque “Quem somos”', padrao: 'Quem somos', ajuda: 'Apague o nome para esconder este destaque.' },
-  { grupo: 'perfil', chave: 'stories.doe', rotulo: 'Destaque “Doe”', padrao: 'Doe', ajuda: 'Apague o nome para esconder este destaque.' },
-  { grupo: 'perfil', chave: 'stories.precisamos', rotulo: 'Destaque “Precisamos”', padrao: 'Precisamos', ajuda: 'Aparece quando há itens na lista do que o projeto precisa.' },
-  { grupo: 'perfil', chave: 'stories.voluntarios', rotulo: 'Destaque “Voluntários”', padrao: 'Voluntários', ajuda: 'Apague o nome para esconder este destaque.' },
-  { grupo: 'perfil', chave: 'stories.transparencia', rotulo: 'Destaque “Transparência”', padrao: 'Transparência', ajuda: 'Aparece quando a prestação de contas está no ar.' },
-  { grupo: 'perfil', chave: 'stories.responder', rotulo: 'Stories: campo de resposta', padrao: 'Enviar mensagem…' },
-  { grupo: 'perfil', chave: 'feed.titulo', rotulo: 'Publicações: título da aba', padrao: 'Publicações' },
-  { grupo: 'perfil', chave: 'feed.ver_instagram', rotulo: 'Publicações: link para o post', padrao: 'Ver no Instagram' },
-  { grupo: 'perfil', chave: 'insta.titulo', rotulo: 'Faixa do Instagram: título', padrao: 'Acompanhe o projeto no Instagram' },
-  { grupo: 'perfil', chave: 'insta.texto', rotulo: 'Faixa do Instagram: texto', padrao: 'Fotos, stories e as novidades das nossas ações.', longo: true },
+  { grupo: 'perfil', chave: 'stories.etiqueta', rotulo: 'Histórias: etiqueta', padrao: 'Histórias' },
+  { grupo: 'perfil', chave: 'stories.titulo', rotulo: 'Histórias: título', padrao: 'Momentos que a gente vive junto' },
+  { grupo: 'perfil', chave: 'stories.texto', rotulo: 'Histórias: texto', padrao: 'Fotos e vídeos curtinhos das nossas ações. Toque em uma história para ver.', longo: true },
+  { grupo: 'perfil', chave: 'stories.quem', rotulo: 'História “Quem somos” (montada com os textos do site)', padrao: 'Quem somos', ajuda: 'Apague o nome para esconder esta história.' },
+  { grupo: 'perfil', chave: 'stories.doe', rotulo: 'História “Doe”', padrao: 'Doe', ajuda: 'Apague o nome para esconder esta história.' },
+  { grupo: 'perfil', chave: 'stories.precisamos', rotulo: 'História “Precisamos”', padrao: 'Precisamos', ajuda: 'Aparece quando há itens na lista do que o projeto precisa.' },
+  { grupo: 'perfil', chave: 'stories.voluntarios', rotulo: 'História “Voluntários”', padrao: 'Voluntários', ajuda: 'Apague o nome para esconder esta história.' },
+  { grupo: 'perfil', chave: 'stories.transparencia', rotulo: 'História “Transparência”', padrao: 'Transparência', ajuda: 'Aparece quando a prestação de contas está no ar.' },
+  { grupo: 'perfil', chave: 'feed.etiqueta', rotulo: 'Fotos das ações: etiqueta', padrao: 'Nossas ações' },
+  { grupo: 'perfil', chave: 'feed.titulo', rotulo: 'Fotos das ações: título', padrao: 'Pé no chão, mão na massa' },
+  { grupo: 'perfil', chave: 'feed.texto', rotulo: 'Fotos das ações: texto', padrao: 'Registros das atividades com as crianças e com a comunidade.', longo: true },
+  { grupo: 'perfil', chave: 'feed.ver_instagram', rotulo: 'Fotos das ações: link para o post', padrao: 'Ver no Instagram' },
+  { grupo: 'perfil', chave: 'feed.mais', rotulo: 'Fotos das ações: botão para ver mais', padrao: 'Ver mais fotos' },
+  { grupo: 'perfil', chave: 'perfil.seguir', rotulo: 'Botão do Instagram', padrao: 'Siga no Instagram' },
+  { grupo: 'perfil', chave: 'insta.titulo', rotulo: 'Faixa amarela do Instagram: título', padrao: 'Acompanhe o projeto no Instagram' },
+  { grupo: 'perfil', chave: 'insta.texto', rotulo: 'Faixa amarela do Instagram: texto', padrao: 'Fotos, histórias e as novidades das nossas ações.', longo: true },
 
   // ---- página inicial
-  { grupo: 'home', chave: 'home.etiqueta', rotulo: 'Localização (abaixo da bio)', padrao: 'Votorantim · São Paulo' },
-  { grupo: 'home', chave: 'home.titulo', rotulo: 'Frase principal (bio)', padrao: 'Infância com *pé no chão*, *sol* e *alegria*.', ajuda: 'Coloque *asteriscos* em volta das palavras que devem aparecer coloridas.' },
+  { grupo: 'home', chave: 'home.etiqueta', rotulo: 'Cidade (topo da página inicial)', padrao: 'Votorantim · São Paulo' },
+  { grupo: 'home', chave: 'home.titulo', rotulo: 'Frase principal (título grande)', padrao: 'Infância com *pé no chão*, *sol* e *alegria*.', ajuda: 'Coloque *asteriscos* em volta das palavras que devem ganhar o marca-texto amarelo.' },
   { grupo: 'home', chave: 'home.subtitulo', rotulo: 'Texto abaixo da frase principal', padrao: 'O Projeto Pé no Chão realiza ações com crianças e com a comunidade nos bairros Jardim Dandara e Jardim Cerrado. Cada doação vira brincadeira, aprendizado e cuidado.', longo: true },
-  { grupo: 'home', chave: 'home.botao_doar', rotulo: 'Botão rosa', padrao: 'Quero doar' },
+  { grupo: 'home', chave: 'home.botao_doar', rotulo: 'Botão amarelo', padrao: 'Quero doar' },
   { grupo: 'home', chave: 'home.botao_voluntario', rotulo: 'Botão branco', padrao: 'Ser voluntário' },
   { grupo: 'home', chave: 'home.sobre_etiqueta', rotulo: 'Quem somos: etiqueta', padrao: 'Quem somos' },
   { grupo: 'home', chave: 'home.sobre_titulo', rotulo: 'Quem somos: título', padrao: 'Um projeto da comunidade, para a comunidade' },
@@ -96,12 +98,12 @@ export const CAMPOS_CONTEUDO: CampoConteudo[] = [
   { grupo: 'home', chave: 'home.card3_texto', rotulo: 'Cartão 3: texto', padrao: 'Tem um tempinho e um talento? Venha somar com a gente nas atividades.', longo: true },
   { grupo: 'home', chave: 'home.card_saiba', rotulo: 'Cartões: texto do link', padrao: 'Saiba mais →' },
   { grupo: 'home', chave: 'home.necessidades_titulo', rotulo: 'Lista “precisamos agora”: título', padrao: 'Precisamos agora' },
-  { grupo: 'home', chave: 'home.faixa_titulo', rotulo: 'Faixa azul: título (com prestação de contas)', padrao: 'Transparência é parte do nosso jeito de fazer' },
-  { grupo: 'home', chave: 'home.faixa_texto', rotulo: 'Faixa azul: texto (com prestação de contas)', padrao: 'Veja quanto recebemos, no que usamos cada doação e os comprovantes dos gastos.', longo: true },
-  { grupo: 'home', chave: 'home.faixa_botao', rotulo: 'Faixa azul: botão (com prestação de contas)', padrao: 'Ver prestação de contas' },
-  { grupo: 'home', chave: 'home.faixa2_titulo', rotulo: 'Faixa azul: título (sem prestação de contas)', padrao: 'Vamos conversar?' },
-  { grupo: 'home', chave: 'home.faixa2_texto', rotulo: 'Faixa azul: texto (sem prestação de contas)', padrao: 'Quer conhecer o projeto, ajudar ou propor uma parceria? Fale com a gente.', longo: true },
-  { grupo: 'home', chave: 'home.faixa2_botao', rotulo: 'Faixa azul: botão (sem prestação de contas)', padrao: 'Fale com a gente' },
+  { grupo: 'home', chave: 'home.faixa_titulo', rotulo: 'Faixa marrom: título (com prestação de contas)', padrao: 'Transparência é parte do nosso jeito de fazer' },
+  { grupo: 'home', chave: 'home.faixa_texto', rotulo: 'Faixa marrom: texto (com prestação de contas)', padrao: 'Veja quanto recebemos, no que usamos cada doação e os comprovantes dos gastos.', longo: true },
+  { grupo: 'home', chave: 'home.faixa_botao', rotulo: 'Faixa marrom: botão (com prestação de contas)', padrao: 'Ver prestação de contas' },
+  { grupo: 'home', chave: 'home.faixa2_titulo', rotulo: 'Faixa marrom: título (sem prestação de contas)', padrao: 'Vamos conversar?' },
+  { grupo: 'home', chave: 'home.faixa2_texto', rotulo: 'Faixa marrom: texto (sem prestação de contas)', padrao: 'Quer conhecer o projeto, ajudar ou propor uma parceria? Fale com a gente.', longo: true },
+  { grupo: 'home', chave: 'home.faixa2_botao', rotulo: 'Faixa marrom: botão (sem prestação de contas)', padrao: 'Fale com a gente' },
 
   // ---- como ajudar
   { grupo: 'doe', chave: 'doe.etiqueta', rotulo: 'Topo: etiqueta', padrao: 'Doe agora' },
@@ -193,12 +195,11 @@ export function blocosDeTexto(texto: string): Bloco[] {
 }
 
 // ---------------------------------------------------------------- imagens
-export type ChaveImagem = 'logo' | 'avatar' | 'hero' | 'qr_pix';
+export type ChaveImagem = 'logo' | 'hero' | 'qr_pix';
 export interface CampoImagem { chave: ChaveImagem; rotulo: string; ajuda: string; padrao: string }
 export const CAMPOS_IMAGEM: CampoImagem[] = [
-  { chave: 'logo', rotulo: 'Logotipo (topo do site)', ajuda: 'Aparece no menu de todas as páginas. Imagem horizontal funciona melhor.', padrao: '/logo-640.jpg' },
-  { chave: 'avatar', rotulo: 'Foto de perfil (redonda)', ajuda: 'Aparece em círculo no topo da página inicial e nos stories. Use a mesma do perfil do Instagram.', padrao: '/avatar.jpg' },
-  { chave: 'hero', rotulo: 'Imagem grande (versão anterior do site)', ajuda: 'Não aparece mais na página inicial; fica guardada caso volte a ser usada.', padrao: '/logo.jpg' },
+  { chave: 'logo', rotulo: 'Logotipo (o sol com o pezinho)', ajuda: 'Aparece no menu, nas histórias e no rodapé. Use uma imagem quadrada ou redonda.', padrao: '/logo.svg' },
+  { chave: 'hero', rotulo: 'Foto grande da página inicial', ajuda: 'Opcional: aparece dentro do sol, ao lado da frase principal. Em branco, aparece o sol do logotipo. Só use fotos com autorização de uso de imagem.', padrao: '' },
   { chave: 'qr_pix', rotulo: 'QR Code do PIX (imagem do seu banco)', ajuda: 'Opcional. Se você enviar a imagem do QR Code, ela aparece na página “Como ajudar”. Pode ficar em branco por enquanto.', padrao: '' },
 ];
 export const imagemDe = (imagens: Record<string, string> | null | undefined, chave: CampoImagem['chave']): string =>

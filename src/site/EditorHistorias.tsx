@@ -1,4 +1,4 @@
-// Modo edição: criar e mudar destaques (stories) e publicações da grade, sem programar.
+// Modo edição: criar e mudar as histórias (stories) e as fotos das ações (publicações), sem programar.
 // Nada vai ao ar aqui: “Concluir” mostra na página e o botão “Salvar” da barra azul publica tudo de uma vez.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Eye, Film, ImagePlus, Loader2, Star, Trash2, Type } from 'lucide-react';
@@ -24,7 +24,7 @@ const btnEscuro = 'inline-flex items-center justify-center gap-1.5 rounded-full 
 function Miniatura({ item, previa, ativo, onClick, capa, grande }: { item: ItemStory; previa: (s: string) => string; ativo: boolean; onClick: () => void; capa: boolean; grande?: boolean }) {
   const f = fundoDe(item.fundo);
   return (
-    <button type="button" onClick={onClick} aria-pressed={grande ? undefined : ativo} aria-label={grande ? 'Ver como story' : undefined} data-teste={grande ? undefined : 'tela-story'}
+    <button type="button" onClick={onClick} aria-pressed={grande ? undefined : ativo} aria-label={grande ? 'Ver como vai ficar' : undefined} data-teste={grande ? undefined : 'tela-story'}
       className={cx('relative aspect-[9/16] shrink-0 overflow-hidden rounded-lg bg-slate-200 ring-offset-2 transition', grande ? 'w-full' : 'w-[72px]', ativo ? 'ring-[3px] ring-sky-500' : 'ring-1 ring-slate-300 hover:ring-slate-400')}>
       {item.tipo === 'foto' && item.src && <img src={previa(item.src)} alt="" className="h-full w-full object-cover" />}
       {item.tipo === 'video' && item.src && <><video src={previa(item.src)} muted preload="metadata" className="h-full w-full object-cover" /><Film className="absolute bottom-1 right-1 h-4 w-4 text-white drop-shadow" /></>}
@@ -48,7 +48,7 @@ function CamposLink({ item, mudar }: { item: ItemStory; mudar: (i: Partial<ItemS
   );
 }
 
-// ------------------------------------------------------------------ destaque (story)
+// ------------------------------------------------------------------ história (destaque)
 export function EditorDestaque({ inicial, posicao: posicaoInicial, total, midia, onConcluir, onExcluir, onFechar }: {
   inicial: Destaque | null; posicao: number; total: number; midia: ApoioMidia;
   onConcluir: (d: Destaque, posicao: number) => void; onExcluir: (id: string) => void; onFechar: () => void;
@@ -75,7 +75,7 @@ export function EditorDestaque({ inicial, posicao: posicaoInicial, total, midia,
     const problemas: string[] = [];
     let cabem = LIMITES.itens - itens.length, novos = 0;
     for (const f of arquivos) {
-      if (cabem <= 0) { problemas.push(`Cada destaque aceita até ${LIMITES.itens} telas.`); break; }
+      if (cabem <= 0) { problemas.push(`Cada história aceita até ${LIMITES.itens} telas.`); break; }
       cabem--;
       setOcupado((n) => n + 1);
       try {
@@ -96,19 +96,19 @@ export function EditorDestaque({ inicial, posicao: posicaoInicial, total, midia,
   function novaTelaDeTexto() {
     if (itens.length >= LIMITES.itens) return;
     setSel(itens.length);
-    setItens((l) => [...l, { id: novoId('texto'), tipo: 'texto', titulo: '', legenda: '', fundo: 'arco' }]);
+    setItens((l) => [...l, { id: novoId('texto'), tipo: 'texto', titulo: '', legenda: '', fundo: 'sol' }]);
   }
 
   /** Limpa e confere; devolve a lista final ou os problemas. */
   function conferir(): { itens: ItemStory[]; problemas: string[] } {
     const p: string[] = [];
-    if (!titulo.trim()) p.push('Dê um nome ao destaque (aparece embaixo do círculo).');
+    if (!titulo.trim()) p.push('Dê um nome à história (aparece embaixo do cartão).');
     if (!itens.length) p.push('Adicione pelo menos uma foto, vídeo ou tela de texto.');
     const limpos = itens.map((i, k) => {
       const r: ItemStory = { id: i.id, tipo: i.tipo };
       if (i.src) r.src = i.src;
       if (i.duracao) r.duracao = i.duracao;
-      if (i.tipo === 'texto') { r.fundo = i.fundo ?? 'arco'; if (i.titulo?.trim()) r.titulo = i.titulo.trim(); if (!i.titulo?.trim() && !i.legenda?.trim()) p.push(`A tela ${k + 1} é de texto e está vazia.`); }
+      if (i.tipo === 'texto') { r.fundo = i.fundo ?? 'sol'; if (i.titulo?.trim()) r.titulo = i.titulo.trim(); if (!i.titulo?.trim() && !i.legenda?.trim()) p.push(`A tela ${k + 1} é de texto e está vazia.`); }
       if (i.legenda?.trim()) r.legenda = i.legenda.trim();
       const rot = i.link?.rotulo.trim() ?? '', url = i.link?.url.trim() ?? '';
       if (rot || url) {
@@ -145,20 +145,20 @@ export function EditorDestaque({ inicial, posicao: posicaoInicial, total, midia,
   const previaDestaque: DestaqueExibido[] = useMemo(() => [{ id, titulo: titulo.trim() || 'Prévia', itens: conferir().itens.map((i) => (i.src ? { ...i, src: midia.previa(i.src) } : i)) }], [itens, titulo, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Modal aberto titulo={inicial ? 'Editar destaque' : 'Novo destaque'} onFechar={onFechar} largura="max-w-4xl"
+    <Modal aberto titulo={inicial ? 'Editar história' : 'Nova história'} onFechar={onFechar} largura="max-w-4xl"
       rodape={<>
-        {inicial && <button type="button" data-teste="excluir-destaque" onClick={() => { if (window.confirm(`Excluir o destaque “${inicial.titulo}” com todas as telas?`)) onExcluir(inicial.id); }} className="mr-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />Excluir destaque</button>}
-        <button type="button" disabled={!itens.length} onClick={() => setVendo(true)} className={btn}><Eye className="h-4 w-4" />Ver como story</button>
+        {inicial && <button type="button" data-teste="excluir-destaque" onClick={() => { if (window.confirm(`Excluir a história “${inicial.titulo}” com todas as telas?`)) onExcluir(inicial.id); }} className="mr-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />Excluir história</button>}
+        <button type="button" disabled={!itens.length} onClick={() => setVendo(true)} className={btn}><Eye className="h-4 w-4" />Ver como vai ficar</button>
         <button type="button" onClick={onFechar} className={btn}>Cancelar</button>
         <button type="button" data-teste="concluir-destaque" disabled={ocupado > 0 || concluindo} onClick={concluir} className={btnEscuro}>{concluindo ? 'Preparando…' : 'Concluir'}</button>
       </>}>
       <div data-edicao-ui className="space-y-5">
-        <p className="text-sm text-slate-600">Monte o destaque com as <strong>fotos e vídeos dos stories</strong> do Instagram (no app: seu perfil → menu → <em>Arquivo</em> → abra o story → <em>Mais</em> → <em>Salvar</em>). O que você fizer aqui aparece na página; para publicar, clique em <strong>Salvar</strong> na barra azul.</p>
+        <p className="text-sm text-slate-600">Monte a história com as <strong>fotos e vídeos dos stories</strong> do Instagram (no app: seu perfil → menu → <em>Arquivo</em> → abra o story → <em>Mais</em> → <em>Salvar</em>). O que você fizer aqui aparece na página; para publicar, clique em <strong>Salvar</strong> na barra azul.</p>
         {erros.length > 0 && <Aviso tom="erro" titulo="Confira"><ul className="list-disc pl-5">{erros.map((e) => <li key={e}>{e}</li>)}</ul></Aviso>}
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Rotulo texto="Nome do destaque (embaixo do círculo)"><Texto value={titulo} maxLength={LIMITES.tituloDestaque} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Natal 2026" data-teste="titulo-destaque" autoFocus={!inicial} /></Rotulo>
+          <Rotulo texto="Nome da história (embaixo do cartão)"><Texto value={titulo} maxLength={LIMITES.tituloDestaque} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Natal 2026" data-teste="titulo-destaque" autoFocus={!inicial} /></Rotulo>
           {quantos > 1 && (
-            <div className="flex items-center gap-1 text-sm text-slate-600" aria-label="Posição entre os destaques da equipe">
+            <div className="flex items-center gap-1 text-sm text-slate-600" aria-label="Posição entre as histórias da equipe">
               <button type="button" onClick={() => setPosicao((p) => Math.max(0, p - 1))} disabled={posicao <= 0} className="rounded-full p-2 ring-1 ring-slate-300 disabled:opacity-30" aria-label="Mover para a esquerda"><ArrowLeft className="h-4 w-4" /></button>
               <span className="px-1">Posição {posicao + 1} de {quantos}</span>
               <button type="button" onClick={() => setPosicao((p) => Math.min(quantos - 1, p + 1))} disabled={posicao >= quantos - 1} className="rounded-full p-2 ring-1 ring-slate-300 disabled:opacity-30" aria-label="Mover para a direita"><ArrowRight className="h-4 w-4" /></button>
@@ -167,7 +167,7 @@ export function EditorDestaque({ inicial, posicao: posicaoInicial, total, midia,
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-semibold text-slate-700">Telas do story <span className="font-normal text-slate-500">({itens.length} de {LIMITES.itens}) · toque numa tela para escrever a legenda ou pôr um botão</span></p>
+          <p className="mb-2 text-sm font-semibold text-slate-700">Telas da história <span className="font-normal text-slate-500">({itens.length} de {LIMITES.itens}) · toque numa tela para escrever a legenda ou pôr um botão</span></p>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-1">
             {itens.map((i, k) => <Miniatura key={i.id} item={i} previa={midia.previa} ativo={k === sel} onClick={() => setSel(k)} capa={capaDe ? capaDe === i.id : !inicial?.capa && i.id === itens.find((x) => x.src)?.id} />)}
             <button type="button" onClick={() => arquivo.current?.click()} disabled={itens.length >= LIMITES.itens} data-teste="adicionar-midia-story"
@@ -211,14 +211,14 @@ export function EditorDestaque({ inicial, posicao: posicaoInicial, total, midia,
             </div>
           </div>
         )}
-        <Aviso tom="atencao">Só publique fotos de crianças com autorização dos responsáveis (como no Instagram). Evite placas de rua, número de casa e uniforme de escola.</Aviso>
+        <Aviso tom="atencao">Só publique fotos de crianças com autorização dos responsáveis. Evite placas de rua, número de casa e uniforme de escola.</Aviso>
       </div>
-      {vendo && previaDestaque[0].itens.length > 0 && <VisualizadorStories destaques={previaDestaque} inicio={0} perfil={perfil} onFechar={() => setVendo(false)} />}
+      {vendo && previaDestaque[0].itens.length > 0 && <VisualizadorStories destaques={previaDestaque} inicio={0} perfil={perfil} onFechar={() => setVendo(false)} semCompartilhar />}
     </Modal>
   );
 }
 
-// ------------------------------------------------------------------ publicação (grade)
+// ------------------------------------------------------------------ fotos de uma ação (publicação)
 export function EditorPublicacao({ inicial, midia, onConcluir, onExcluir, onFechar }: {
   inicial: Publicacao | null; midia: ApoioMidia; onConcluir: (p: Publicacao) => void; onExcluir: (id: string) => void; onFechar: () => void;
 }) {
@@ -239,7 +239,7 @@ export function EditorPublicacao({ inicial, midia, onConcluir, onExcluir, onFech
     let cabem = LIMITES.fotos - fotos.length;
     for (const f of arquivos) {
       if (cabem <= 0) { problemas.push(`Cada publicação aceita até ${LIMITES.fotos} fotos.`); break; }
-      if (ehArquivoDeVideo(f)) { problemas.push(`“${f.name}”: a grade aceita só fotos. Vídeos podem entrar nos destaques (stories).`); continue; }
+      if (ehArquivoDeVideo(f)) { problemas.push(`“${f.name}”: aqui entram só fotos. Vídeos podem entrar nas histórias.`); continue; }
       cabem--;
       setOcupado((n) => n + 1);
       try {
@@ -267,14 +267,14 @@ export function EditorPublicacao({ inicial, midia, onConcluir, onExcluir, onFech
 
   const quadro = (conteudo: ReactNode) => <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">{conteudo}</div>;
   return (
-    <Modal aberto titulo={inicial ? 'Editar publicação' : 'Nova publicação'} onFechar={onFechar} largura="max-w-3xl"
+    <Modal aberto titulo={inicial ? 'Editar fotos da ação' : 'Novas fotos da ação'} onFechar={onFechar} largura="max-w-3xl"
       rodape={<>
-        {inicial && <button type="button" data-teste="excluir-publicacao" onClick={() => { if (window.confirm('Excluir esta publicação do site?')) onExcluir(inicial.id); }} className="mr-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />Excluir</button>}
+        {inicial && <button type="button" data-teste="excluir-publicacao" onClick={() => { if (window.confirm('Tirar estas fotos do site?')) onExcluir(inicial.id); }} className="mr-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />Excluir</button>}
         <button type="button" onClick={onFechar} className={btn}>Cancelar</button>
         <button type="button" data-teste="concluir-publicacao" disabled={ocupado > 0} onClick={concluir} className={btnEscuro}>Concluir</button>
       </>}>
       <div data-edicao-ui className="space-y-4">
-        <p className="text-sm text-slate-600">Use as mesmas fotos e a mesma legenda do post do Instagram. Com várias fotos, vira um carrossel (até {LIMITES.fotos}).</p>
+        <p className="text-sm text-slate-600">Use as mesmas fotos e a mesma legenda do post do Instagram. Aparece em “Nossas ações”; com várias fotos, dá para passar uma a uma (até {LIMITES.fotos}).</p>
         {erros.length > 0 && <Aviso tom="erro" titulo="Confira"><ul className="list-disc pl-5">{erros.map((e) => <li key={e}>{e}</li>)}</ul></Aviso>}
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-1">
           {fotos.map((f, k) => quadro(<>

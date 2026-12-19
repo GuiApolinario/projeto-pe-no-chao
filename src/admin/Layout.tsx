@@ -125,7 +125,7 @@ export default function LayoutAdmin() {
   const menu = (
     <nav className="flex h-full flex-col">
       <Link to="/" className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
-        <img src="/logo-640.jpg" alt="Projeto Pé no Chão" className="h-10 w-auto" />
+        <img src="/logo-horizontal.jpg" alt="Projeto Pé no Chão" className="h-10 w-auto" />
       </Link>
       <div className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
         {MENU.map((g) => {

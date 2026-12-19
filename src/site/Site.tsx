@@ -180,7 +180,8 @@ export function Inicio() {
     if (i >= 0) { pedido.current = true; st?.abrir(destaques, i, perfil); }
   }, [c, busca, destaques, st, perfil]);
 
-  const numeros = (['1', '2'] as const).filter((n) => ver(t(`perfil.n${n}`)) || ver(t(`perfil.r${n}`)));
+  // número do topo da página (o “2 bairros” saiu a pedido do projeto)
+  const numeros = (['2'] as const).filter((n) => ver(t(`perfil.n${n}`)) || ver(t(`perfil.r${n}`)));
 
   return (
     <>

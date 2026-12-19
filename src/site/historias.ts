@@ -1,17 +1,17 @@
-// Stories (destaques) e publicações do site, no jeito do Instagram.
+// Histórias (os stories do Instagram, guardados como “destaques”) e fotos das ações (as publicações).
 // Ficam no site.json; as fotos e vídeos ficam em public/imagens/stories/ e public/imagens/feed/.
 // Tudo o que vem do arquivo passa por aqui antes de aparecer: item mal formado é ignorado.
 
-export type Fundo = 'sol' | 'rosa' | 'azul' | 'verde' | 'arco' | 'escuro';
+export type Fundo = 'sol' | 'creme' | 'terra' | 'entardecer' | 'folha' | 'ceu';
 
-/** Fundos das telas de texto, nas cores dos pezinhos do logotipo. `claro` = texto escuro por cima. */
+/** Fundos das telas de texto, nas cores do logotipo (e duas da natureza). `claro` = texto marrom por cima. */
 export const FUNDOS: { id: Fundo; rotulo: string; css: string; claro: boolean }[] = [
-  { id: 'arco', rotulo: 'Arco-íris', css: 'linear-gradient(160deg, #F7C21E 0%, #F28C28 30%, #E83E8C 62%, #2457C5 100%)', claro: false },
-  { id: 'sol', rotulo: 'Sol', css: 'linear-gradient(160deg, #FFE27A 0%, #F9BC15 45%, #F28C28 100%)', claro: true },
-  { id: 'rosa', rotulo: 'Rosa', css: 'linear-gradient(160deg, #F56BAA 0%, #E83E8C 45%, #B4155E 100%)', claro: false },
-  { id: 'azul', rotulo: 'Azul', css: 'linear-gradient(160deg, #4D82E8 0%, #2457C5 50%, #173B8C 100%)', claro: false },
-  { id: 'verde', rotulo: 'Verde', css: 'linear-gradient(160deg, #6FA83A 0%, #4F8A22 50%, #2F6512 100%)', claro: false },
-  { id: 'escuro', rotulo: 'Escuro', css: 'linear-gradient(160deg, #3A3A3A 0%, #1C1C1C 60%, #0A0A0A 100%)', claro: false },
+  { id: 'sol', rotulo: 'Sol', css: 'radial-gradient(130% 85% at 50% 0%, #FBD052 0%, #F2B705 58%, #E9A800 100%)', claro: true },
+  { id: 'creme', rotulo: 'Creme', css: 'linear-gradient(180deg, #FFFCF4 0%, #FEF6DF 55%, #FBEBC4 100%)', claro: true },
+  { id: 'terra', rotulo: 'Terra', css: 'linear-gradient(170deg, #5E3420 0%, #4A2312 55%, #2A1208 100%)', claro: false },
+  { id: 'entardecer', rotulo: 'Entardecer', css: 'linear-gradient(170deg, #FDE18A 0%, #F7B32B 50%, #EE8F35 100%)', claro: true },
+  { id: 'folha', rotulo: 'Folha', css: 'linear-gradient(170deg, #4F7A2A 0%, #3F6A22 50%, #2C4D16 100%)', claro: false },
+  { id: 'ceu', rotulo: 'Céu', css: 'linear-gradient(170deg, #2F7FB0 0%, #24679A 50%, #1A4C75 100%)', claro: false },
 ];
 export const fundoDe = (f?: Fundo | null) => FUNDOS.find((x) => x.id === f) ?? FUNDOS[0];
 
@@ -31,9 +31,10 @@ export interface ItemStory {
   link?: LinkStory | null;
   /** vídeo: duração em segundos */
   duracao?: number;
-  // ---- só para os destaques automáticos (não ficam no arquivo)
+  // ---- só para as histórias automáticas (não ficam no arquivo)
   lista?: string[];
-  avatar?: boolean;
+  /** mostra o logotipo grande */
+  logo?: boolean;
   progresso?: { valor: number; meta: number };
 }
 
@@ -235,27 +236,27 @@ const comLink = (rotulo: string, url: string): LinkStory | null => (rotulo.trim(
  * Mudou o texto no site, muda o story. Apagar o nome de um deles (modo edição) esconde o destaque.
  */
 export function destaquesAutomaticos(c: DadosAuto | null | undefined, t: (k: string) => string, o: { prestacao: boolean }): { antes: DestaqueExibido[]; depois: DestaqueExibido[] } {
-  const quem: ItemStory[] = [{ id: 'quem-1', tipo: 'texto', titulo: t('rodape.nome'), legenda: t('home.subtitulo'), fundo: 'sol', avatar: true }];
-  paragrafos(c?.texto_sobre || t('home.sobre_texto')).slice(0, 4).forEach((p, i) => quem.push({ id: `quem-p${i}`, tipo: 'texto', titulo: i === 0 ? t('home.sobre_titulo') : '', legenda: p.slice(0, 420), fundo: 'arco' }));
+  const quem: ItemStory[] = [{ id: 'quem-1', tipo: 'texto', titulo: t('rodape.nome'), legenda: t('home.subtitulo'), fundo: 'sol', logo: true }];
+  paragrafos(c?.texto_sobre || t('home.sobre_texto')).slice(0, 4).forEach((p, i) => quem.push({ id: `quem-p${i}`, tipo: 'texto', titulo: i === 0 ? t('home.sobre_titulo') : '', legenda: p.slice(0, 420), fundo: 'creme' }));
   const cartoes = ['home.cartao1', 'home.cartao2', 'home.cartao3', 'home.cartao4'].map(t).filter(Boolean);
-  if (cartoes.length) quem.push({ id: 'quem-cartoes', tipo: 'texto', titulo: t('home.sobre_etiqueta'), lista: cartoes, fundo: 'azul' });
+  if (cartoes.length) quem.push({ id: 'quem-cartoes', tipo: 'texto', titulo: t('home.sobre_etiqueta'), lista: cartoes, fundo: 'terra' });
 
-  const doe: ItemStory[] = [{ id: 'doe-1', tipo: 'texto', titulo: t('doe.titulo') || t('home.card1_titulo'), legenda: t('home.card1_texto'), fundo: 'rosa', link: comLink(t('home.botao_doar'), '/doe') }];
+  const doe: ItemStory[] = [{ id: 'doe-1', tipo: 'texto', titulo: t('doe.titulo') || t('home.card1_titulo'), legenda: t('home.card1_texto'), fundo: 'terra', link: comLink(t('home.botao_doar'), '/doe') }];
   const meta = Number(c?.campanha_meta || 0), arrecadado = Number(c?.campanha_arrecadado || 0);
   if (c?.campanha_titulo && meta > 0) doe.push({ id: 'doe-campanha', tipo: 'texto', titulo: c.campanha_titulo, legenda: t('home.campanha_etiqueta'), progresso: { valor: arrecadado, meta }, fundo: 'sol', link: comLink(t('home.campanha_botao'), '/doe') });
 
   const nec = (c?.necessidades ?? []).filter((n) => n?.titulo?.trim());
-  const precisamos: ItemStory[] = nec.length ? [{ id: 'precisamos-1', tipo: 'texto', titulo: t('home.necessidades_titulo'), lista: nec.slice(0, 10).map((n) => (n.prioridade === 'alta' ? `${n.titulo.trim()} · urgente` : n.titulo.trim())), fundo: 'azul', link: comLink(t('home.card2_titulo'), '/doe#bens') }] : [];
+  const precisamos: ItemStory[] = nec.length ? [{ id: 'precisamos-1', tipo: 'texto', titulo: t('home.necessidades_titulo'), lista: nec.slice(0, 10).map((n) => (n.prioridade === 'alta' ? `${n.titulo.trim()} · urgente` : n.titulo.trim())), fundo: 'creme', link: comLink(t('home.card2_titulo'), '/doe#bens') }] : [];
 
-  const vol: ItemStory[] = [{ id: 'vol-1', tipo: 'texto', titulo: t('doe.vol_titulo'), legenda: t('doe.vol_texto'), fundo: 'verde', link: comLink(t('doe.vol_bloco'), '/doe#voluntario') }];
+  const vol: ItemStory[] = [{ id: 'vol-1', tipo: 'texto', titulo: t('doe.vol_titulo'), legenda: t('doe.vol_texto'), fundo: 'entardecer', link: comLink(t('doe.vol_bloco'), '/doe#voluntario') }];
 
-  const transp: ItemStory[] = o.prestacao ? [{ id: 'transp-1', tipo: 'texto', titulo: t('home.faixa_titulo'), legenda: t('home.faixa_texto'), fundo: 'escuro', link: comLink(t('home.faixa_botao'), '/prestacao-de-contas') }] : [];
+  const transp: ItemStory[] = o.prestacao ? [{ id: 'transp-1', tipo: 'texto', titulo: t('home.faixa_titulo'), legenda: t('home.faixa_texto'), fundo: 'folha', link: comLink(t('home.faixa_botao'), '/prestacao-de-contas') }] : [];
 
   const limpa = (l: ItemStory[]) => l.filter((i) => i.titulo || i.legenda || i.lista?.length);
   const d = (id: IconeAuto, chave: string, itens: ItemStory[], fundoCapa: Fundo): DestaqueExibido => ({ id: `auto-${id}`, titulo: t(chave), chaveTitulo: chave, auto: id, itens: limpa(itens), fundoCapa });
   return {
     antes: [d('quem', 'stories.quem', quem, 'sol')],
-    depois: [d('doe', 'stories.doe', doe, 'rosa'), d('precisamos', 'stories.precisamos', precisamos, 'azul'), d('voluntarios', 'stories.voluntarios', vol, 'verde'), d('transparencia', 'stories.transparencia', transp, 'escuro')],
+    depois: [d('doe', 'stories.doe', doe, 'terra'), d('precisamos', 'stories.precisamos', precisamos, 'creme'), d('voluntarios', 'stories.voluntarios', vol, 'entardecer'), d('transparencia', 'stories.transparencia', transp, 'folha')],
   };
 }
 

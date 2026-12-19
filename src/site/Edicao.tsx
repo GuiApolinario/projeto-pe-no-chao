@@ -114,8 +114,8 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
   const escolherImagem = useCallback(async (chave: ChaveImagem, arquivo: File | undefined) => {
     if (!arquivo) return;
     try {
-      // logotipo e QR Code em PNG (nitidez); fotos (perfil, imagem grande) em JPG
-      const r = await prepararImagemSite(arquivo, chave === 'hero' ? 1400 : chave === 'qr_pix' ? 900 : chave === 'avatar' ? 640 : 800, chave === 'logo' || chave === 'qr_pix');
+      // logotipo e QR Code em PNG (nitidez); a foto grande (dentro do sol) em JPG
+      const r = await prepararImagemSite(arquivo, chave === 'hero' ? 1200 : chave === 'qr_pix' ? 900 : 800, chave === 'logo' || chave === 'qr_pix');
       const path = `public/imagens/site/${chave}-${Date.now().toString(36)}.${r.ext}`;
       const previa = URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: r.tipo }));
       setImagens((m) => { if (m[chave]?.previa) URL.revokeObjectURL(m[chave]!.previa!); return { ...m, [chave]: { url: '/' + path.replace(/^public\//, ''), previa, pendente: { bytes: r.bytes, path } } }; });
@@ -155,7 +155,7 @@ export function ProvedorEdicao({ children }: { children: ReactNode }) {
       // stories e publicações são listas: se alguém mudou enquanto você editava, não dá para juntar sem perder algo
       const atuaisD = lerDestaques(atual.destaques), atuaisP = lerPublicacoes(atual.publicacoes);
       if ((destaquesMudaram && !mesma(atuaisD, baseDestaques)) || (publicacoesMudaram && !mesma(atuaisP, basePublicacoes))) {
-        throw new ErroGitHub('Os stories ou as publicações foram mudados por outra pessoa enquanto você editava. Recarregue a página e refaça a alteração.');
+        throw new ErroGitHub('As histórias ou as fotos das ações foram mudadas por outra pessoa enquanto você editava. Recarregue a página e refaça a alteração.');
       }
       const completo = textosParaFormulario(atual.textos as Record<string, string>);
       Object.assign(completo, textos);

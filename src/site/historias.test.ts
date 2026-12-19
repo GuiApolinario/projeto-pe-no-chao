@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { tx } from './conteudo';
 import {
-  apagarLocalizacaoVideo, assinatura, dataPost, destaquesAutomaticos, duracaoMs, LIMITES, lerDestaques, lerPublicacoes, linkSeguro,
+  apagarLocalizacaoVideo, assinatura, dataPost, destaquesAutomaticos, duracaoMs, FUNDOS, fundoDe, LIMITES, lerDestaques, lerPublicacoes, linkSeguro,
   midiasParaApagar, midiasUsadas, montarDestaques, novoId, serializarDestaques, serializarPublicacoes, slug, urlInstagram,
 } from './historias';
 
@@ -10,7 +10,7 @@ const destaque = {
   itens: [
     { id: 'f1', tipo: 'foto', src: '/imagens/stories/natal-2026-abc123/f1.jpg', legenda: 'Entrega de brinquedos' },
     { id: 'v1', tipo: 'video', src: '/imagens/stories/natal-2026-abc123/v1.mp4', duracao: 12.34 },
-    { id: 't1', tipo: 'texto', titulo: 'Obrigado!', fundo: 'rosa', link: { rotulo: 'Doe', url: '/doe' } },
+    { id: 't1', tipo: 'texto', titulo: 'Obrigado!', fundo: 'terra', link: { rotulo: 'Doe', url: '/doe' } },
   ],
 };
 
@@ -21,6 +21,13 @@ describe('stories: leitura do site.json', () => {
     expect(d.itens.map((i) => i.tipo)).toEqual(['foto', 'video', 'texto']);
     expect(d.itens[1].duracao).toBe(12.3);
     expect(d.itens[2].link).toEqual({ rotulo: 'Doe', url: '/doe' });
+  });
+
+  it('fundo desconhecido (de uma versão antiga do site) vira o fundo “Sol”', () => {
+    const [d] = lerDestaques([{ ...destaque, itens: [{ id: 't', tipo: 'texto', titulo: 'Oi', fundo: 'rosa' }] }]);
+    expect(d.itens[0].fundo).toBe('sol');
+    expect(new Set(FUNDOS.map((f) => f.id)).size).toBe(FUNDOS.length);
+    expect(fundoDe(undefined).id).toBe('sol');
   });
 
   it('deixa de fora o que estiver mal formado ou fora das pastas do site', () => {

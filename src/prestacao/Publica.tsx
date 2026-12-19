@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Info, Paperclip, Search } from 'lucide-react';
 import { useConfigSite, FaixaPes } from '../site/Site';
+import { Etiqueta } from '../site/marca';
 import { tx } from '../site/conteudo';
 import { BotaoEditar, T, useVer } from '../site/editaveis';
 import { dataHora, data as fmtData, dinheiro, hojeISO } from '../lib/formato';
@@ -63,10 +64,10 @@ export default function Publica() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-sol-50 via-white to-white">
+      <section className="bg-gradient-to-b from-creme-100 via-creme-50 to-white">
         <div className="mx-auto max-w-6xl px-4 pb-6 pt-12">
-          <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-pe-rosa"><T k="pc.etiqueta" /></p>
-          <h1 className="font-titulo text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl"><T k="pc.titulo" /></h1>
+          <Etiqueta><T k="pc.etiqueta" /></Etiqueta>
+          <h1 className="font-titulo text-4xl font-extrabold leading-tight text-terra-800 sm:text-5xl"><T k="pc.titulo" /></h1>
           <p className="mt-3"><BotaoEditar rotulo="Lançar entradas e gastos" acao="contas" teste="abrir-contas-pagina" /></p>
           {ver(t('pc.intro')) && <p className="mt-3 max-w-2xl text-lg text-slate-600"><T k="pc.intro" /></p>}
           {config && modoDemo(config) && (
@@ -171,7 +172,7 @@ export default function Publica() {
             </aside>
 
             <div className="text-center">
-              <Link to="/doe" className="inline-flex items-center gap-2 rounded-full bg-marca-rosa px-8 py-4 text-lg font-bold text-white shadow-lg shadow-pink-200 hover:brightness-110"><Heart className="h-5 w-5 fill-white" /><T k="pc.botao_ajudar" /></Link>
+              <Link to="/doe" className="botao-chao inline-flex items-center gap-2 rounded-full bg-sol-500 px-8 py-4 text-lg font-extrabold text-terra-800"><Heart className="h-5 w-5 fill-current" /><T k="pc.botao_ajudar" /></Link>
             </div>
           </>
         )}

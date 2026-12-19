@@ -4,16 +4,31 @@
 
 html { -webkit-text-size-adjust: 100%; }
 body { @apply bg-white text-slate-800 antialiased; }
-:focus-visible { outline: 2px solid #F2A900; outline-offset: 2px; }
+/* contorno de foco marrom (aparece no creme, no amarelo e no branco); nas partes escuras, amarelo */
+:focus-visible { outline: 2px solid #4A2312; outline-offset: 2px; }
+.foco-claro :focus-visible { outline-color: #FBD052; }
+.foco-escuro :focus-visible { outline-color: #4A2312; }
 
 @layer components {
-  /* anel dos stories, nas cores dos pezinhos (amarelo → laranja → rosa → azul), como o do Instagram */
-  .anel-story { background: linear-gradient(45deg, #F7C21E 0%, #F28C28 28%, #E83E8C 60%, #9B3FB5 80%, #2457C5 100%); }
-  .gradiente-marca { background: linear-gradient(120deg, #F7C21E 0%, #F28C28 25%, #E83E8C 55%, #9B3FB5 78%, #2457C5 100%); }
-  .texto-marca { background: linear-gradient(90deg, #F28C28 0%, #E83E8C 45%, #2457C5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  /* rolagem lateral sem barra (destaques) */
+  /* botão “em cima do chão”: a sombra marrom lembra a faixa do logotipo */
+  .botao-chao { --chao: #4A2312; box-shadow: 0 4px 0 0 var(--chao); transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease; }
+  .botao-chao:hover { transform: translateY(-1px); box-shadow: 0 5px 0 0 var(--chao); }
+  .botao-chao:active { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--chao); }
+  /* marca-texto amarelo das palavras com *asteriscos* */
+  .marcador { background: linear-gradient(transparent 52%, #F7C21E 52%, #F7C21E 84%, transparent 84%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 0.06em; }
+  /* pontinhos bem leves no fundo creme */
+  .pontilhado { background-image: radial-gradient(rgba(74, 35, 18, 0.09) 1.3px, transparent 1.4px); background-size: 22px 22px; }
+  /* rolagem lateral sem barra (histórias) */
   .sem-barra { scrollbar-width: none; -ms-overflow-style: none; }
   .sem-barra::-webkit-scrollbar { display: none; }
+  /* raios do sol “respirando” */
+  .raios-sol { transform-origin: 360px 368.5px; animation: respirar 5s ease-in-out infinite; }
+}
+
+@keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@media (prefers-reduced-motion: reduce) {
+  .raios-sol { animation: none; }
+  .botao-chao, .botao-chao:hover, .botao-chao:active { transition: none; transform: none; }
 }
 
 @media print {

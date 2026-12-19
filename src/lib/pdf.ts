@@ -7,7 +7,7 @@ let logoCache: string | null = null;
 async function logo(): Promise<string | null> {
   if (logoCache) return logoCache;
   try {
-    const r = await fetch('/logo-640.jpg');
+    const r = await fetch('/logo-horizontal.jpg');
     const b = await r.blob();
     logoCache = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.readAsDataURL(b); });
     return logoCache;
@@ -43,13 +43,13 @@ export async function novoPDF(o: { titulo: string; subtitulo?: string; entidade?
   const topo = 30;
 
   const cabecalho = () => {
-    if (img) doc.addImage(img, 'JPEG', margem, 7, 34, 17.5);
+    if (img) { const p = doc.getImageProperties(img); const h = 15; doc.addImage(img, 'JPEG', margem, 8, h * (p.width / p.height), h); }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(30);
     doc.text(o.titulo, largura - margem, 13, { align: 'right' });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90);
     if (o.subtitulo) doc.text(o.subtitulo, largura - margem, 18, { align: 'right' });
     if (o.entidade) doc.text(o.entidade, largura - margem, 22.5, { align: 'right' });
-    doc.setDrawColor(242, 169, 0); doc.setLineWidth(0.6); doc.line(margem, 26, largura - margem, 26);
+    doc.setDrawColor(242, 183, 5); doc.setLineWidth(0.6); doc.line(margem, 26, largura - margem, 26);
   };
 
   const d: Documento = {

@@ -12,6 +12,7 @@ export interface CampoConteudo {
 
 export const GRUPOS: { id: string; titulo: string; descricao?: string }[] = [
   { id: 'menu', titulo: 'Menu e rodapé', descricao: 'Aparecem em todas as páginas.' },
+  { id: 'perfil', titulo: 'Perfil, stories e Instagram', descricao: 'Topo da página inicial, no jeito do Instagram.' },
   { id: 'home', titulo: 'Página inicial' },
   { id: 'doe', titulo: 'Como ajudar (doações e voluntariado)' },
   { id: 'contato', titulo: 'Contato' },
@@ -49,10 +50,31 @@ export const CAMPOS_CONTEUDO: CampoConteudo[] = [
   { grupo: 'menu', chave: 'rodape.titulo_transparencia', rotulo: 'Rodapé: título da coluna de transparência', padrao: 'Transparência' },
   { grupo: 'menu', chave: 'rodape.assinatura', rotulo: 'Rodapé: linha final (depois do ©  e do ano)', padrao: 'Projeto Pé no Chão · Votorantim/SP' },
 
+  // ---- perfil (topo da página inicial), stories e Instagram
+  { grupo: 'perfil', chave: 'perfil.categoria', rotulo: 'Categoria (abaixo do nome, em cinza)', padrao: 'Projeto social' },
+  { grupo: 'perfil', chave: 'perfil.n1', rotulo: 'Número 1', padrao: '2' },
+  { grupo: 'perfil', chave: 'perfil.r1', rotulo: 'Número 1: o que conta', padrao: 'bairros' },
+  { grupo: 'perfil', chave: 'perfil.n2', rotulo: 'Número 2', padrao: '5' },
+  { grupo: 'perfil', chave: 'perfil.r2', rotulo: 'Número 2: o que conta', padrao: 'frentes de ação' },
+  { grupo: 'perfil', chave: 'perfil.r_destaques', rotulo: 'Contador de destaques', padrao: 'destaques' },
+  { grupo: 'perfil', chave: 'perfil.r_publicacoes', rotulo: 'Contador de publicações', padrao: 'publicações' },
+  { grupo: 'perfil', chave: 'perfil.seguir', rotulo: 'Botão azul do Instagram', padrao: 'Seguir no Instagram' },
+  { grupo: 'perfil', chave: 'perfil.mensagem', rotulo: 'Botão de mensagem (WhatsApp)', padrao: 'Mensagem' },
+  { grupo: 'perfil', chave: 'stories.quem', rotulo: 'Destaque “Quem somos”', padrao: 'Quem somos', ajuda: 'Apague o nome para esconder este destaque.' },
+  { grupo: 'perfil', chave: 'stories.doe', rotulo: 'Destaque “Doe”', padrao: 'Doe', ajuda: 'Apague o nome para esconder este destaque.' },
+  { grupo: 'perfil', chave: 'stories.precisamos', rotulo: 'Destaque “Precisamos”', padrao: 'Precisamos', ajuda: 'Aparece quando há itens na lista do que o projeto precisa.' },
+  { grupo: 'perfil', chave: 'stories.voluntarios', rotulo: 'Destaque “Voluntários”', padrao: 'Voluntários', ajuda: 'Apague o nome para esconder este destaque.' },
+  { grupo: 'perfil', chave: 'stories.transparencia', rotulo: 'Destaque “Transparência”', padrao: 'Transparência', ajuda: 'Aparece quando a prestação de contas está no ar.' },
+  { grupo: 'perfil', chave: 'stories.responder', rotulo: 'Stories: campo de resposta', padrao: 'Enviar mensagem…' },
+  { grupo: 'perfil', chave: 'feed.titulo', rotulo: 'Publicações: título da aba', padrao: 'Publicações' },
+  { grupo: 'perfil', chave: 'feed.ver_instagram', rotulo: 'Publicações: link para o post', padrao: 'Ver no Instagram' },
+  { grupo: 'perfil', chave: 'insta.titulo', rotulo: 'Faixa do Instagram: título', padrao: 'Acompanhe o projeto no Instagram' },
+  { grupo: 'perfil', chave: 'insta.texto', rotulo: 'Faixa do Instagram: texto', padrao: 'Fotos, stories e as novidades das nossas ações.', longo: true },
+
   // ---- página inicial
-  { grupo: 'home', chave: 'home.etiqueta', rotulo: 'Etiqueta acima do título', padrao: 'Votorantim · São Paulo' },
-  { grupo: 'home', chave: 'home.titulo', rotulo: 'Título principal', padrao: 'Infância com *pé no chão*, *sol* e *alegria*.', ajuda: 'Coloque *asteriscos* em volta das palavras que devem aparecer coloridas.' },
-  { grupo: 'home', chave: 'home.subtitulo', rotulo: 'Texto abaixo do título', padrao: 'O Projeto Pé no Chão realiza ações com crianças e com a comunidade nos bairros Jardim Dandara e Jardim Cerrado. Cada doação vira brincadeira, aprendizado e cuidado.', longo: true },
+  { grupo: 'home', chave: 'home.etiqueta', rotulo: 'Localização (abaixo da bio)', padrao: 'Votorantim · São Paulo' },
+  { grupo: 'home', chave: 'home.titulo', rotulo: 'Frase principal (bio)', padrao: 'Infância com *pé no chão*, *sol* e *alegria*.', ajuda: 'Coloque *asteriscos* em volta das palavras que devem aparecer coloridas.' },
+  { grupo: 'home', chave: 'home.subtitulo', rotulo: 'Texto abaixo da frase principal', padrao: 'O Projeto Pé no Chão realiza ações com crianças e com a comunidade nos bairros Jardim Dandara e Jardim Cerrado. Cada doação vira brincadeira, aprendizado e cuidado.', longo: true },
   { grupo: 'home', chave: 'home.botao_doar', rotulo: 'Botão rosa', padrao: 'Quero doar' },
   { grupo: 'home', chave: 'home.botao_voluntario', rotulo: 'Botão branco', padrao: 'Ser voluntário' },
   { grupo: 'home', chave: 'home.sobre_etiqueta', rotulo: 'Quem somos: etiqueta', padrao: 'Quem somos' },
@@ -171,10 +193,12 @@ export function blocosDeTexto(texto: string): Bloco[] {
 }
 
 // ---------------------------------------------------------------- imagens
-export interface CampoImagem { chave: 'logo' | 'hero' | 'qr_pix'; rotulo: string; ajuda: string; padrao: string }
+export type ChaveImagem = 'logo' | 'avatar' | 'hero' | 'qr_pix';
+export interface CampoImagem { chave: ChaveImagem; rotulo: string; ajuda: string; padrao: string }
 export const CAMPOS_IMAGEM: CampoImagem[] = [
   { chave: 'logo', rotulo: 'Logotipo (topo do site)', ajuda: 'Aparece no menu de todas as páginas. Imagem horizontal funciona melhor.', padrao: '/logo-640.jpg' },
-  { chave: 'hero', rotulo: 'Imagem grande da página inicial', ajuda: 'Fica ao lado do título principal.', padrao: '/logo.jpg' },
+  { chave: 'avatar', rotulo: 'Foto de perfil (redonda)', ajuda: 'Aparece em círculo no topo da página inicial e nos stories. Use a mesma do perfil do Instagram.', padrao: '/avatar.jpg' },
+  { chave: 'hero', rotulo: 'Imagem grande (versão anterior do site)', ajuda: 'Não aparece mais na página inicial; fica guardada caso volte a ser usada.', padrao: '/logo.jpg' },
   { chave: 'qr_pix', rotulo: 'QR Code do PIX (imagem do seu banco)', ajuda: 'Opcional. Se você enviar a imagem do QR Code, ela aparece na página “Como ajudar”. Pode ficar em branco por enquanto.', padrao: '' },
 ];
 export const imagemDe = (imagens: Record<string, string> | null | undefined, chave: CampoImagem['chave']): string =>

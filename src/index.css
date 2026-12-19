@@ -5,6 +5,17 @@
 html { -webkit-text-size-adjust: 100%; }
 body { @apply bg-white text-slate-800 antialiased; }
 :focus-visible { outline: 2px solid #F2A900; outline-offset: 2px; }
+
+@layer components {
+  /* anel dos stories, nas cores dos pezinhos (amarelo → laranja → rosa → azul), como o do Instagram */
+  .anel-story { background: linear-gradient(45deg, #F7C21E 0%, #F28C28 28%, #E83E8C 60%, #9B3FB5 80%, #2457C5 100%); }
+  .gradiente-marca { background: linear-gradient(120deg, #F7C21E 0%, #F28C28 25%, #E83E8C 55%, #9B3FB5 78%, #2457C5 100%); }
+  .texto-marca { background: linear-gradient(90deg, #F28C28 0%, #E83E8C 45%, #2457C5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* rolagem lateral sem barra (destaques) */
+  .sem-barra { scrollbar-width: none; -ms-overflow-style: none; }
+  .sem-barra::-webkit-scrollbar { display: none; }
+}
+
 @media print {
   header, aside, nav, button { display: none !important; }
   main { padding: 0 !important; }

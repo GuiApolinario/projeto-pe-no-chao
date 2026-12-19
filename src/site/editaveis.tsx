@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { ImagePlus, Pencil } from 'lucide-react';
 import { useConfigSite } from './config';
 import { useEdicao } from './contextoEdicao';
-import { CAMPOS_CONTEUDO, imagemDe, tx } from './conteudo';
+import { CAMPOS_CONTEUDO, imagemDe, tx, type ChaveImagem } from './conteudo';
 
 const LONGOS = new Set(CAMPOS_CONTEUDO.filter((c) => c.longo).map((c) => c.chave));
 
@@ -26,7 +26,7 @@ export function T({ k }: { k: string }) {
 }
 
 /** Imagem do site. No modo edição aparece o botão “Trocar imagem” sobre ela. */
-export function ImagemEditavel({ chave, className, alt, bloco }: { chave: 'logo' | 'hero' | 'qr_pix'; className?: string; alt: string; bloco?: boolean }) {
+export function ImagemEditavel({ chave, className, alt, bloco, rotulo }: { chave: ChaveImagem; className?: string; alt: string; bloco?: boolean; rotulo?: string }) {
   const ed = useEdicao();
   const c = useConfigSite();
   const src = imagemDe(c?.imagens, chave);
@@ -34,12 +34,12 @@ export function ImagemEditavel({ chave, className, alt, bloco }: { chave: 'logo'
   return (
     <span className={`relative ${bloco ? 'block' : 'inline-block'} outline-dashed outline-2 outline-offset-2 outline-sky-400/80`}>
       {src ? <img src={src} alt={alt} className={className} data-teste={`imagem-${chave}`} /> : null}
-      <EnviarImagem chave={chave} rotulo={src ? 'Trocar imagem' : 'Enviar imagem'} />
+      <EnviarImagem chave={chave} rotulo={rotulo ?? (src ? 'Trocar imagem' : 'Enviar imagem')} />
     </span>
   );
 }
 
-export function EnviarImagem({ chave, rotulo }: { chave: 'logo' | 'hero' | 'qr_pix'; rotulo: string }) {
+export function EnviarImagem({ chave, rotulo }: { chave: ChaveImagem; rotulo: string }) {
   const ed = useEdicao();
   const arquivo = useRef<HTMLInputElement>(null);
   if (!ed?.ativo) return null;
